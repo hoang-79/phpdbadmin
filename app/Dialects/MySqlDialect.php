@@ -196,6 +196,10 @@ class MySqlDialect extends BaseDialect
         return new ConnectionProblem($kind, $code !== null ? (string) $code : null, $message);
     }
 
+    /**
+     * MySQL: Namen von Einschränkungen gelten je Schema, und check_constraints kennt die Tabelle nicht — darum über
+     * table_constraints. MariaDB weicht ab (MariaDbDialect).
+     */
     public function checkConstraints(Connection $connection, string $schema, string $table): array
     {
         return $this->constraints($connection->select(

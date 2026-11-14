@@ -103,6 +103,22 @@ class DialectContractTest extends TestCase
         $this->assertMatchesRegularExpression('/offen|vertrag_orders_note/i', $triggers[0]['definition']);
     }
 
+    /**
+     * MariaDB vergibt die Namen von CHECK-Einschränkungen je Tabelle — unbenannte heissen in jeder Tabelle CONSTRAINT_1.
+     */
+    #[DataProvider('drivers')]
+    public function test_check_constraints_of_another_table_with_the_same_name_stay_out(DatabaseDriver $driver): void
+    {
+        $connection = $this->writable($driver);
+        $connection->statement('create table vertrag_unten (wert integer, check (wert > 0))');
+        $connection->statement('create table vertrag_oben (wert integer, check (wert < 100))');
+
+        $checks = $driver->dialect()->checkConstraints($connection, $this->sampleSchemaName($driver), 'vertrag_unten');
+
+        $this->assertCount(1, $checks);
+        $this->assertStringContainsString('> 0', $checks[0]['definition']);
+    }
+
     #[DataProvider('drivers')]
     public function test_reads_foreign_keys_pointing_to_a_table(DatabaseDriver $driver): void
     {

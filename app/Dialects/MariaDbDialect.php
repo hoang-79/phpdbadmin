@@ -29,6 +29,23 @@ class MariaDbDialect extends MySqlDialect
         return $code === 1969 || $state === '70100';
     }
 
+    /**
+     * MariaDB vergibt die Namen von CHECK-Einschränkungen je Tabelle (unbenannte heissen in jeder Tabelle CONSTRAINT_1,
+     * solche auf Spaltenebene wie die Spalte) — darum über table_name statt über table_constraints wie bei MySQL.
+     * Mit festem Schema und fester Tabelle öffnet MariaDB nur diese eine; sonst jede Tabelle jeder Datenbank
+     * (gemessen 685 statt 31 ms bei 66 Datenbanken, unter Last über 15 s).
+     */
+    public function checkConstraints(Connection $connection, string $schema, string $table): array
+    {
+        return $this->constraints($connection->select(
+            'select constraint_name as name, check_clause as definition
+             from information_schema.check_constraints
+             where constraint_schema = ? and table_name = ?
+             order by constraint_name',
+            [$schema, $table],
+        ));
+    }
+
     /** MariaDB führt Rollen in mysql.user (is_role) und kennt dort kein account_locked. */
     protected function accountQuery(): string
     {

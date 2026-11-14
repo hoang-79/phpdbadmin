@@ -74,6 +74,10 @@ class MySqlObjects extends BaseObjects
         };
     }
 
+    /**
+     * Tabellen als Unterabfrage mit eigenem Schemafilter: Über eine Verknüpfung allein las MariaDB die Struktur aller
+     * Datenbanken (gemessen 548 statt 42 ms bei 66 Datenbanken und 400 Tabellen im Schema).
+     */
     public function diagram(Connection $connection, string $schema): array
     {
         $tables = [];
@@ -81,10 +85,11 @@ class MySqlObjects extends BaseObjects
         foreach ($this->rows($connection->select(
             "select c.table_name as tbl, c.column_name as name, c.column_type as type, c.is_nullable as nullable, c.column_key as ckey
              from information_schema.columns c
-             join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
-             where c.table_schema = ? and t.table_type in ('BASE TABLE', 'SYSTEM VERSIONED')
+             where c.table_schema = ? and c.table_name in (
+                 select t.table_name from information_schema.tables t
+                 where t.table_schema = ? and t.table_type in ('BASE TABLE', 'SYSTEM VERSIONED'))
              order by c.table_name, c.ordinal_position",
-            [$schema],
+            [$schema, $schema],
         )) as $row) {
             $tables[(string) $row['tbl']]['name'] = (string) $row['tbl'];
             $tables[(string) $row['tbl']]['columns'][] = [
