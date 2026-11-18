@@ -12,6 +12,11 @@ export function useEnvironmentIcon(
     environment: Ref<ConnectionEnvironment | null | undefined>,
 ): void {
     function show(production: boolean): void {
+        // Beim serverseitigen Rendern (SSR über Vite) gibt es kein document; das Symbol wählt dort app.blade.php.
+        if (typeof document === 'undefined') {
+            return;
+        }
+
         document
             .querySelectorAll<HTMLLinkElement>(
                 'link[rel="icon"][data-production]',
