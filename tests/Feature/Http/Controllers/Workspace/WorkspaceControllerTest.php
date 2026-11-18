@@ -67,6 +67,8 @@ class WorkspaceControllerTest extends TestCase
                 ->where('workspace.connection.readOnly', true)
                 ->where('workspace.schema', 'main')
                 ->where('workspace.schemas', ['main'])
+                ->where('workspace.schemaTree', [['group' => null, 'names' => ['main']]])
+                ->where('workspace.databaseTree', null)
                 ->where('workspace.groups.0.key', 'tables')
                 ->where('workspace.groups.0.items.0.name', 'notes')
                 ->where('workspace.groups.1.items.0.name', 'open_notes')
@@ -207,12 +209,14 @@ class WorkspaceControllerTest extends TestCase
         $this->actingAs($this->user)->get(route('workspace', $connection))
             ->assertRedirect(route('workspace.schema', [$connection, 'public', 'db' => 'postgres']));
 
-        $this->get(route('workspace.schema', [$connection, 'public', 'db' => $this->targetTestDatabase()]))
+        $workspace = $this->get(route('workspace.schema', [$connection, 'public', 'db' => $this->targetTestDatabase()]))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('workspace.database', $this->targetTestDatabase())
                 ->where('workspace.databaseLabel', $this->targetTestDatabase())
-                ->has('workspace.databases'));
+                ->has('workspace.databases'))
+            ->inertiaProps('workspace');
+        $this->assertSame($workspace['databases'], array_merge(...array_column($workspace['databaseTree'], 'names')), 'Der Navigator zeigt dieselben Datenbanken, nur gruppiert.');
 
         $this->get(route('workspace.schema', [$connection, 'public', 'db' => 'gibt_es_nicht']))->assertNotFound();
     }

@@ -83,6 +83,33 @@ const change = useSchemaChange({
 const { plan, loading, failure, errors, message, processing } = change;
 
 const blocked = computed(() => structureBlock(props.workspace.connection));
+/**
+ * MySQL und MariaDB über eine Verbindung mit festem Datenbanknamen: Datenbanken anlegen und löschen lehnt der Server
+ * ab (S-05) — die Einträge sind darum vorab gesperrt, mit dem Grund im Eintrag.
+ */
+const fixedDatabase = computed(
+    () =>
+        props.workspace.databaseFixed &&
+        ['mysql', 'mariadb'].includes(props.workspace.connection.driver),
+);
+const createBlocked = computed(
+    () =>
+        blocked.value ??
+        (fixedDatabase.value
+            ? t(
+                  'Die Verbindung ist auf eine Datenbank festgelegt — neue Datenbanken legen Sie über eine Verbindung ohne festen Datenbanknamen an.',
+              )
+            : null),
+);
+const dropSchemaBlocked = computed(
+    () =>
+        blocked.value ??
+        (fixedDatabase.value
+            ? t(
+                  'Die Verbindung ist auf diese Datenbank eingestellt — löschen Sie sie über eine Verbindung ohne festen Datenbanknamen.',
+              )
+            : null),
+);
 
 async function startCreate(): Promise<void> {
     name.value = '';
@@ -186,14 +213,22 @@ watch(
                     </DropdownMenuItem>
                     <template v-else>
                         <DropdownMenuItem
-                            :disabled="!!blocked"
+                            :disabled="!!createBlocked"
                             @select="startCreate"
                         >
-                            <DatabaseZap />{{
-                                isSchema
-                                    ? t('Schema anlegen …')
-                                    : t('Datenbank anlegen …')
-                            }}
+                            <DatabaseZap />
+                            <span class="flex min-w-0 flex-col">
+                                <span>{{
+                                    isSchema
+                                        ? t('Schema anlegen …')
+                                        : t('Datenbank anlegen …')
+                                }}</span>
+                                <span
+                                    v-if="createBlocked && !blocked"
+                                    class="text-xs text-muted-foreground"
+                                    >{{ createBlocked }}</span
+                                >
+                            </span>
                         </DropdownMenuItem>
                     </template>
                     <template v-if="workspace.schema">
@@ -213,14 +248,22 @@ watch(
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                                 variant="destructive"
-                                :disabled="!!blocked"
+                                :disabled="!!dropSchemaBlocked"
                                 @select="dropOpen = true"
                             >
-                                <Trash2 />{{
-                                    t(':name löschen …', {
-                                        name: workspace.schema,
-                                    })
-                                }}
+                                <Trash2 />
+                                <span class="flex min-w-0 flex-col">
+                                    <span>{{
+                                        t(':name löschen …', {
+                                            name: workspace.schema,
+                                        })
+                                    }}</span>
+                                    <span
+                                        v-if="dropSchemaBlocked && !blocked"
+                                        class="text-xs text-muted-foreground"
+                                        >{{ dropSchemaBlocked }}</span
+                                    >
+                                </span>
                             </DropdownMenuItem>
                         </template>
                     </template>

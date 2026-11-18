@@ -16,8 +16,10 @@ import {
     Waypoints,
     Zap,
 } from '@lucide/vue';
+import { createReusableTemplate } from '@vueuse/core';
 import { onBeforeUnmount, onMounted, ref, computed, watch } from 'vue';
 import NavigatorDropButton from '@/components/workspace/NavigatorDropButton.vue';
+import NavigatorNameGroup from '@/components/workspace/NavigatorNameGroup.vue';
 import DropDialog from '@/components/workspace/schema/DropDialog.vue';
 import { formatRows } from '@/lib/environment';
 import { t } from '@/lib/i18n';
@@ -86,20 +88,15 @@ const mayCreate = computed(
 
 const term = computed(() => filter.value.trim().toLowerCase());
 
-// PostgreSQL mit «alle Datenbanken»: übrige Datenbanken über und unter der geöffneten.
-const currentIndex = computed(
-    () =>
-        props.workspace.databases?.indexOf(props.workspace.database ?? '') ??
-        -1,
-);
-const databasesBefore = computed(() =>
-    (props.workspace.databases ?? []).slice(0, Math.max(0, currentIndex.value)),
-);
-const databasesAfter = computed(() =>
-    currentIndex.value < 0
-        ? []
-        : (props.workspace.databases ?? []).slice(currentIndex.value + 1),
-);
+// PostgreSQL mit «alle Datenbanken»: die übrigen Datenbanken über und unter der geöffneten, gruppiert wie die Schemas.
+// Steht die geöffnete nicht in der Liste, zeigt der Navigator nur sie.
+const databaseTree = computed(() => {
+    const { databases, database, databaseTree } = props.workspace;
+
+    return databaseTree && database !== null && databases?.includes(database)
+        ? databaseTree
+        : null;
+});
 
 const groups = computed<(NavigatorGroup & { visible: NavigatorItem[] })[]>(() =>
     props.workspace.groups.map((group) => ({
@@ -138,6 +135,66 @@ watch(
 watch(
     () => props.workspace.schema,
     () => (schemaCollapsed.value = false),
+);
+
+// Datenbanken bzw. Schemas mit gemeinsamem Namensanfang (databaseTree, schemaTree — wie phpMyAdmin): eine Gruppe steht
+// zu, ausser sie enthält die geöffnete; von Hand Auf- und Zugeklapptes gilt je Verbindung, bis eine Datenbank bzw. ein
+// Schema daraus aufgeht. Die Zeilen sind wiederverwendbare Vorlagen, weil sie einzeln und in Gruppen vorkommen.
+const [DefineOtherDatabase, ReuseOtherDatabase] = createReusableTemplate<{
+    name: string;
+}>();
+const [DefineSchema, ReuseSchema] = createReusableTemplate<{ name: string }>();
+const [DefineCurrent, ReuseCurrent] = createReusableTemplate();
+const groupToggled = ref<Record<string, boolean>>({});
+
+type NameEntry = Workspace['schemaTree'][number];
+type NameLevel = 'database' | 'schema';
+
+function groupKey(level: NameLevel, entry: NameEntry): string {
+    return `${props.workspace.connection.id}:${level}:${entry.group}`;
+}
+
+function holdsCurrent(level: NameLevel, entry: NameEntry): boolean {
+    const current =
+        level === 'database'
+            ? props.workspace.database
+            : props.workspace.schema;
+
+    return current !== null && entry.names.includes(current);
+}
+
+function isGroupOpen(level: NameLevel, entry: NameEntry): boolean {
+    if (term.value !== '' && holdsCurrent(level, entry)) {
+        return true;
+    }
+
+    return (
+        groupToggled.value[groupKey(level, entry)] ?? holdsCurrent(level, entry)
+    );
+}
+
+function toggleGroup(level: NameLevel, entry: NameEntry): void {
+    groupToggled.value[groupKey(level, entry)] = !isGroupOpen(level, entry);
+}
+
+function reopenCurrent(level: NameLevel, tree: NameEntry[] | null): void {
+    const entry = tree?.find(
+        (candidate) =>
+            candidate.group !== null && holdsCurrent(level, candidate),
+    );
+
+    if (entry) {
+        delete groupToggled.value[groupKey(level, entry)];
+    }
+}
+
+watch(
+    () => props.workspace.schema,
+    () => reopenCurrent('schema', props.workspace.schemaTree),
+);
+watch(
+    () => props.workspace.database,
+    () => reopenCurrent('database', props.workspace.databaseTree),
 );
 
 // Datenbank bzw. Schema direkt hier löschen (S-05): Papierkorb beim Überfahren, Bestätigung mit dem Namen im Dialog.
@@ -221,327 +278,347 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
         </div>
 
         <div class="min-h-0 flex-1 overflow-y-auto px-2 pb-3 text-sm">
-            <div
-                v-for="name in databasesBefore"
-                :key="`db-${name}`"
-                class="group flex items-center rounded-md hover:bg-background"
-            >
-                <Link
-                    :href="
-                        workspaceRoute(workspace.connection.id, {
-                            query: { db: name },
-                        })
-                    "
-                    class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5"
+            <!-- Eine andere Datenbank (PostgreSQL mit «alle Datenbanken»): Link, der sie öffnet. -->
+            <DefineOtherDatabase v-slot="{ name }">
+                <div
+                    class="group flex items-center rounded-md hover:bg-background"
                 >
-                    <ChevronRight
-                        class="size-3.5 shrink-0 text-text-secondary"
-                    />
-                    <Database class="size-4 shrink-0 text-text-secondary" />
-                    <span class="truncate">{{ name }}</span>
-                </Link>
-                <NavigatorDropButton
-                    v-if="canDropDatabase(name)"
-                    :name="name"
-                    :blocked="dropBlocked"
-                    @drop="askDrop(name, 'database')"
-                />
-            </div>
-            <div
-                v-if="workspace.databaseLabel"
-                class="group flex items-center rounded-md hover:bg-background"
-            >
-                <button
-                    type="button"
-                    class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left font-medium"
-                    :aria-expanded="databaseOpen"
-                    :aria-current="workspace.databases ? 'location' : undefined"
-                    :title="databaseOpen ? t('Zuklappen') : t('Aufklappen')"
-                    @click="databaseCollapsed = !databaseCollapsed"
-                >
-                    <component
-                        :is="databaseOpen ? ChevronDown : ChevronRight"
-                        class="size-3.5 shrink-0 text-text-secondary"
-                    />
-                    <Database class="size-4 shrink-0 text-text-secondary" />
-                    <span class="truncate">{{ workspace.databaseLabel }}</span>
-                    <span
-                        class="ml-auto shrink-0 text-xs font-normal text-muted-foreground"
-                        >{{ workspace.connection.driverLabel }}
-                        {{ workspace.connection.serverVersion }}</span
+                    <Link
+                        :href="
+                            workspaceRoute(workspace.connection.id, {
+                                query: { db: name },
+                            })
+                        "
+                        class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5"
                     >
-                </button>
-                <NavigatorDropButton
-                    v-if="
-                        workspace.database &&
-                        canDropDatabase(workspace.database)
-                    "
-                    :name="workspace.database"
-                    :blocked="dropBlocked"
-                    @drop="askDrop(workspace.database, 'database')"
-                />
-            </div>
+                        <ChevronRight
+                            class="size-3.5 shrink-0 text-text-secondary"
+                        />
+                        <Database class="size-4 shrink-0 text-text-secondary" />
+                        <span class="truncate">{{ name }}</span>
+                    </Link>
+                    <NavigatorDropButton
+                        v-if="canDropDatabase(name)"
+                        :name="name"
+                        :blocked="dropBlocked"
+                        @drop="askDrop(name, 'database')"
+                    />
+                </div>
+            </DefineOtherDatabase>
 
-            <ul
-                v-if="databaseOpen"
-                :class="workspace.databaseLabel ? 'pl-3' : ''"
-            >
-                <li v-for="name in workspace.schemas" :key="name">
-                    <div
-                        v-if="name === workspace.schema"
-                        class="group flex items-center rounded-md font-medium"
+            <!-- Eine Datenbank bzw. ein Schema im Navigator — einzeln oder in einer Gruppe (wie phpMyAdmin). -->
+            <DefineSchema v-slot="{ name }">
+                <div
+                    v-if="name === workspace.schema"
+                    class="group flex items-center rounded-md font-medium"
+                >
+                    <!-- Der Pfeil klappt zu und auf, der Name führt zur Übersicht. -->
+                    <button
+                        type="button"
+                        class="flex shrink-0 items-center self-stretch rounded-md pr-1.5 pl-2 text-text-secondary outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
+                        :aria-expanded="schemaOpen"
+                        :aria-label="name"
+                        :title="schemaOpen ? t('Zuklappen') : t('Aufklappen')"
+                        @click="schemaCollapsed = !schemaCollapsed"
                     >
-                        <!-- Der Pfeil klappt zu und auf, der Name führt zur Übersicht. -->
-                        <button
-                            type="button"
-                            class="flex shrink-0 items-center self-stretch rounded-md pr-1.5 pl-2 text-text-secondary outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
-                            :aria-expanded="schemaOpen"
-                            :aria-label="name"
-                            :title="
-                                schemaOpen ? t('Zuklappen') : t('Aufklappen')
+                        <component
+                            :is="schemaOpen ? ChevronDown : ChevronRight"
+                            class="size-3.5"
+                        />
+                    </button>
+                    <Link
+                        :href="schemaHref(workspace, name)"
+                        class="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pr-2 pl-0.5 hover:bg-background"
+                        aria-current="page"
+                        @click="schemaCollapsed = false"
+                    >
+                        <component
+                            :is="
+                                workspace.schemaKind === 'schema'
+                                    ? Layers
+                                    : Database
                             "
-                            @click="schemaCollapsed = !schemaCollapsed"
-                        >
-                            <component
-                                :is="schemaOpen ? ChevronDown : ChevronRight"
-                                class="size-3.5"
-                            />
-                        </button>
-                        <Link
-                            :href="schemaHref(workspace, name)"
-                            class="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pr-2 pl-0.5 hover:bg-background"
-                            aria-current="page"
-                            @click="schemaCollapsed = false"
-                        >
-                            <component
-                                :is="
-                                    workspace.schemaKind === 'schema'
-                                        ? Layers
-                                        : Database
-                                "
-                                class="size-4 shrink-0 text-text-secondary"
-                            />
-                            <span class="truncate">{{ name }}</span>
-                            <span
-                                v-if="!workspace.databaseLabel"
-                                class="ml-auto shrink-0 text-xs font-normal text-muted-foreground"
-                                >{{ workspace.connection.driverLabel }}
-                                {{ workspace.connection.serverVersion }}</span
-                            >
-                        </Link>
-                        <NavigatorDropButton
-                            v-if="canDropSchemas"
-                            :name="name"
-                            :blocked="dropBlocked"
-                            @drop="askDrop(name, 'schema')"
+                            class="size-4 shrink-0 text-text-secondary"
                         />
-                    </div>
-                    <div
-                        v-else
-                        class="group flex items-center rounded-md hover:bg-background"
+                        <span class="truncate">{{ name }}</span>
+                        <span
+                            v-if="!workspace.databaseLabel"
+                            class="ml-auto shrink-0 text-xs font-normal text-muted-foreground"
+                            >{{ workspace.connection.driverLabel }}
+                            {{ workspace.connection.serverVersion }}</span
+                        >
+                    </Link>
+                    <NavigatorDropButton
+                        v-if="canDropSchemas"
+                        :name="name"
+                        :blocked="dropBlocked"
+                        @drop="askDrop(name, 'schema')"
+                    />
+                </div>
+                <div
+                    v-else
+                    class="group flex items-center rounded-md hover:bg-background"
+                >
+                    <Link
+                        :href="schemaHref(workspace, name)"
+                        class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5"
                     >
-                        <Link
-                            :href="schemaHref(workspace, name)"
-                            class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5"
-                        >
-                            <ChevronRight
-                                class="size-3.5 shrink-0 text-text-secondary"
-                            />
-                            <component
-                                :is="
-                                    workspace.schemaKind === 'schema'
-                                        ? Layers
-                                        : Database
-                                "
-                                class="size-4 shrink-0 text-text-secondary"
-                            />
-                            <span class="truncate">{{ name }}</span>
-                        </Link>
-                        <NavigatorDropButton
-                            v-if="canDropSchemas"
-                            :name="name"
-                            :blocked="dropBlocked"
-                            @drop="askDrop(name, 'schema')"
+                        <ChevronRight
+                            class="size-3.5 shrink-0 text-text-secondary"
                         />
-                    </div>
+                        <component
+                            :is="
+                                workspace.schemaKind === 'schema'
+                                    ? Layers
+                                    : Database
+                            "
+                            class="size-4 shrink-0 text-text-secondary"
+                        />
+                        <span class="truncate">{{ name }}</span>
+                    </Link>
+                    <NavigatorDropButton
+                        v-if="canDropSchemas"
+                        :name="name"
+                        :blocked="dropBlocked"
+                        @drop="askDrop(name, 'schema')"
+                    />
+                </div>
 
-                    <ul
-                        v-if="name === workspace.schema && schemaOpen"
-                        class="pl-4"
-                    >
-                        <li>
+                <ul v-if="name === workspace.schema && schemaOpen" class="pl-4">
+                    <li>
+                        <Link
+                            :href="diagramHref(workspace)"
+                            :class="[
+                                'flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-background',
+                                page.component === 'workspace/Diagram' &&
+                                    'bg-accent font-medium shadow-[inset_3px_0_0_var(--primary)]',
+                            ]"
+                            :aria-current="
+                                page.component === 'workspace/Diagram'
+                                    ? 'page'
+                                    : undefined
+                            "
+                        >
+                            <Waypoints
+                                class="size-4 shrink-0 text-text-secondary"
+                            />
+                            <span class="truncate">{{
+                                t('Beziehungsdiagramm')
+                            }}</span>
+                        </Link>
+                    </li>
+                    <li v-for="group in groups" :key="group.key">
+                        <div class="flex items-center">
+                            <button
+                                type="button"
+                                class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-background"
+                                :aria-expanded="isOpen(group)"
+                                @click="toggle(group)"
+                            >
+                                <component
+                                    :is="
+                                        isOpen(group)
+                                            ? ChevronDown
+                                            : ChevronRight
+                                    "
+                                    class="size-3.5 shrink-0 text-text-secondary"
+                                />
+                                <span>{{ group.label }}</span>
+                                <span
+                                    class="ml-auto text-xs text-muted-foreground tabular-nums"
+                                    >{{
+                                        group.note
+                                            ? '—'
+                                            : term
+                                              ? `${group.visible.length} / ${group.items.length}`
+                                              : group.items.length
+                                    }}</span
+                                >
+                            </button>
                             <Link
-                                :href="diagramHref(workspace)"
-                                :class="[
-                                    'flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-background',
-                                    page.component === 'workspace/Diagram' &&
-                                        'bg-accent font-medium shadow-[inset_3px_0_0_var(--primary)]',
-                                ]"
-                                :aria-current="
-                                    page.component === 'workspace/Diagram'
-                                        ? 'page'
-                                        : undefined
+                                v-if="
+                                    mayCreate &&
+                                    !group.note &&
+                                    createKinds[group.key]
+                                "
+                                :href="
+                                    definitionCreateHref(
+                                        workspace,
+                                        createKinds[group.key],
+                                    )
+                                "
+                                class="ml-0.5 inline-grid size-7 shrink-0 place-items-center rounded-md text-text-secondary outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
+                                :aria-label="
+                                    t('Neu in «:group»', {
+                                        group: group.label,
+                                    })
+                                "
+                                :title="
+                                    t('Neu in «:group»', {
+                                        group: group.label,
+                                    })
                                 "
                             >
-                                <Waypoints
-                                    class="size-4 shrink-0 text-text-secondary"
-                                />
-                                <span class="truncate">{{
-                                    t('Beziehungsdiagramm')
-                                }}</span>
+                                <Plus class="size-3.5" />
                             </Link>
-                        </li>
-                        <li v-for="group in groups" :key="group.key">
-                            <div class="flex items-center">
-                                <button
-                                    type="button"
-                                    class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-background"
-                                    :aria-expanded="isOpen(group)"
-                                    @click="toggle(group)"
+                        </div>
+
+                        <template v-if="isOpen(group)">
+                            <p
+                                v-if="group.note"
+                                class="px-2 py-1 pl-8 text-xs text-muted-foreground"
+                            >
+                                {{ group.note }}
+                            </p>
+                            <ul v-else>
+                                <li
+                                    v-for="item in group.visible"
+                                    :key="`${item.kind}:${item.name}`"
                                 >
                                     <component
                                         :is="
-                                            isOpen(group)
-                                                ? ChevronDown
-                                                : ChevronRight
+                                            objectHref(workspace, item)
+                                                ? Link
+                                                : 'div'
                                         "
-                                        class="size-3.5 shrink-0 text-text-secondary"
-                                    />
-                                    <span>{{ group.label }}</span>
-                                    <span
-                                        class="ml-auto text-xs text-muted-foreground tabular-nums"
-                                        >{{
-                                            group.note
-                                                ? '—'
-                                                : term
-                                                  ? `${group.visible.length} / ${group.items.length}`
-                                                  : group.items.length
-                                        }}</span
-                                    >
-                                </button>
-                                <Link
-                                    v-if="
-                                        mayCreate &&
-                                        !group.note &&
-                                        createKinds[group.key]
-                                    "
-                                    :href="
-                                        definitionCreateHref(
-                                            workspace,
-                                            createKinds[group.key],
-                                        )
-                                    "
-                                    class="ml-0.5 inline-grid size-7 shrink-0 place-items-center rounded-md text-text-secondary outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
-                                    :aria-label="
-                                        t('Neu in «:group»', {
-                                            group: group.label,
-                                        })
-                                    "
-                                    :title="
-                                        t('Neu in «:group»', {
-                                            group: group.label,
-                                        })
-                                    "
-                                >
-                                    <Plus class="size-3.5" />
-                                </Link>
-                            </div>
-
-                            <template v-if="isOpen(group)">
-                                <p
-                                    v-if="group.note"
-                                    class="px-2 py-1 pl-8 text-xs text-muted-foreground"
-                                >
-                                    {{ group.note }}
-                                </p>
-                                <ul v-else>
-                                    <li
-                                        v-for="item in group.visible"
-                                        :key="`${item.kind}:${item.name}`"
+                                        :href="
+                                            objectHref(workspace, item) ??
+                                            undefined
+                                        "
+                                        :class="[
+                                            'flex items-center gap-2 rounded-md py-1.5 pr-2 pl-6',
+                                            objectHref(workspace, item) &&
+                                                'hover:bg-background',
+                                            isCurrent(item) &&
+                                                'bg-accent font-medium shadow-[inset_3px_0_0_var(--primary)]',
+                                        ]"
+                                        :aria-current="
+                                            isCurrent(item) ? 'page' : undefined
+                                        "
                                     >
                                         <component
-                                            :is="
-                                                objectHref(workspace, item)
-                                                    ? Link
-                                                    : 'div'
+                                            :is="icons[item.kind] ?? Table2"
+                                            class="size-4 shrink-0 text-text-secondary"
+                                        />
+                                        <span class="truncate">{{
+                                            item.name
+                                        }}</span>
+                                        <span
+                                            v-if="
+                                                item.rows !== null ||
+                                                item.detail
                                             "
-                                            :href="
-                                                objectHref(workspace, item) ??
-                                                undefined
-                                            "
-                                            :class="[
-                                                'flex items-center gap-2 rounded-md py-1.5 pr-2 pl-6',
-                                                objectHref(workspace, item) &&
-                                                    'hover:bg-background',
-                                                isCurrent(item) &&
-                                                    'bg-accent font-medium shadow-[inset_3px_0_0_var(--primary)]',
-                                            ]"
-                                            :aria-current="
-                                                isCurrent(item)
-                                                    ? 'page'
-                                                    : undefined
-                                            "
+                                            class="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums"
+                                            >{{
+                                                item.rows !== null
+                                                    ? formatRows(item.rows)
+                                                    : item.detail
+                                            }}</span
                                         >
-                                            <component
-                                                :is="icons[item.kind] ?? Table2"
-                                                class="size-4 shrink-0 text-text-secondary"
-                                            />
-                                            <span class="truncate">{{
-                                                item.name
-                                            }}</span>
-                                            <span
-                                                v-if="
-                                                    item.rows !== null ||
-                                                    item.detail
-                                                "
-                                                class="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums"
-                                                >{{
-                                                    item.rows !== null
-                                                        ? formatRows(item.rows)
-                                                        : item.detail
-                                                }}</span
-                                            >
-                                        </component>
-                                    </li>
-                                    <li
-                                        v-if="term && !group.visible.length"
-                                        class="px-2 py-1 pl-8 text-xs text-muted-foreground"
-                                    >
-                                        {{ t('nichts gefunden') }}
-                                    </li>
-                                </ul>
-                            </template>
-                        </li>
-                    </ul>
-                </li>
-            </ul>
+                                    </component>
+                                </li>
+                                <li
+                                    v-if="term && !group.visible.length"
+                                    class="px-2 py-1 pl-8 text-xs text-muted-foreground"
+                                >
+                                    {{ t('nichts gefunden') }}
+                                </li>
+                            </ul>
+                        </template>
+                    </li>
+                </ul>
+            </DefineSchema>
 
-            <div
-                v-for="name in databasesAfter"
-                :key="`db-${name}`"
-                class="group flex items-center rounded-md hover:bg-background"
-            >
-                <Link
-                    :href="
-                        workspaceRoute(workspace.connection.id, {
-                            query: { db: name },
-                        })
-                    "
-                    class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5"
+            <!-- Die geöffnete Datenbank mit ihren Schemas bzw. die Datenbanken des Servers (MySQL, MariaDB). -->
+            <DefineCurrent>
+                <div
+                    v-if="workspace.databaseLabel"
+                    class="group flex items-center rounded-md hover:bg-background"
                 >
-                    <ChevronRight
-                        class="size-3.5 shrink-0 text-text-secondary"
+                    <button
+                        type="button"
+                        class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left font-medium"
+                        :aria-expanded="databaseOpen"
+                        :aria-current="
+                            workspace.databases ? 'location' : undefined
+                        "
+                        :title="databaseOpen ? t('Zuklappen') : t('Aufklappen')"
+                        @click="databaseCollapsed = !databaseCollapsed"
+                    >
+                        <component
+                            :is="databaseOpen ? ChevronDown : ChevronRight"
+                            class="size-3.5 shrink-0 text-text-secondary"
+                        />
+                        <Database class="size-4 shrink-0 text-text-secondary" />
+                        <span class="truncate">{{
+                            workspace.databaseLabel
+                        }}</span>
+                        <span
+                            class="ml-auto shrink-0 text-xs font-normal text-muted-foreground"
+                            >{{ workspace.connection.driverLabel }}
+                            {{ workspace.connection.serverVersion }}</span
+                        >
+                    </button>
+                    <NavigatorDropButton
+                        v-if="
+                            workspace.database &&
+                            canDropDatabase(workspace.database)
+                        "
+                        :name="workspace.database"
+                        :blocked="dropBlocked"
+                        @drop="askDrop(workspace.database, 'database')"
                     />
-                    <Database class="size-4 shrink-0 text-text-secondary" />
-                    <span class="truncate">{{ name }}</span>
-                </Link>
-                <NavigatorDropButton
-                    v-if="canDropDatabase(name)"
-                    :name="name"
-                    :blocked="dropBlocked"
-                    @drop="askDrop(name, 'database')"
-                />
-            </div>
+                </div>
+                <ul
+                    v-if="databaseOpen"
+                    :class="workspace.databaseLabel ? 'pl-3' : ''"
+                >
+                    <li
+                        v-for="entry in workspace.schemaTree"
+                        :key="entry.group ?? entry.names[0]"
+                    >
+                        <NavigatorNameGroup
+                            v-if="entry.group !== null"
+                            :label="entry.group"
+                            :count="entry.names.length"
+                            :open="isGroupOpen('schema', entry)"
+                            @toggle="toggleGroup('schema', entry)"
+                        >
+                            <ul>
+                                <li v-for="name in entry.names" :key="name">
+                                    <ReuseSchema :name="name" />
+                                </li>
+                            </ul>
+                        </NavigatorNameGroup>
+                        <ReuseSchema v-else :name="entry.names[0]" />
+                    </li>
+                </ul>
+            </DefineCurrent>
+
+            <template v-if="databaseTree">
+                <template
+                    v-for="entry in databaseTree"
+                    :key="entry.group ?? entry.names[0]"
+                >
+                    <NavigatorNameGroup
+                        v-if="entry.group !== null"
+                        :label="entry.group"
+                        :count="entry.names.length"
+                        :open="isGroupOpen('database', entry)"
+                        @toggle="toggleGroup('database', entry)"
+                    >
+                        <template v-for="name in entry.names" :key="name">
+                            <ReuseCurrent v-if="name === workspace.database" />
+                            <ReuseOtherDatabase v-else :name="name" />
+                        </template>
+                    </NavigatorNameGroup>
+                    <ReuseCurrent
+                        v-else-if="entry.names[0] === workspace.database"
+                    />
+                    <ReuseOtherDatabase v-else :name="entry.names[0]" />
+                </template>
+            </template>
+            <ReuseCurrent v-else />
         </div>
 
         <DropDialog

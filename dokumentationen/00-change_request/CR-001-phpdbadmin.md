@@ -6,7 +6,7 @@
 | Titel | phpdbadmin — ein Werkzeug für vier Datenbanken, intuitiver als phpMyAdmin und phpPgAdmin |
 | Antragsteller | Hoang Nguyen |
 | Datum | 28.10.2026 |
-| Fassung | 7 |
+| Fassung | 8 |
 | Status | ✅ **Weiterführen** entschieden 28.10.2026 (Hoang: «Feasibility starten») · Feasibility abgeschlossen 28.10.2026: 6 bestanden, 4 bedingt — Auflagen als V-10, Q-09, E-06 und geänderte Abnahmen eingearbeitet |
 | Grundlagen | [Ideensammlung](ideensammlung.md) · [Marktbild](marktbild.md) · [Funktionsraster](funktionsraster.md) · [Ausgangslage und Rückfragen](../01-pre-project/ausgangslage-und-rueckfragen.md) · [Ideen-Backlog](../01-pre-project/ideen-backlog.md) |
 | Folgt | [Terms of Reference](../01-pre-project/terms-of-reference.md) (Entwurf v0.1) → Feasibility |
@@ -22,6 +22,7 @@
 | 5 | 28.10.2026 | TB 00, Wunsch Hoang: **A-06** — erstes Konto auch im Browser, abgesichert über einen Einrichtungsschlüssel als Datei auf dem Server (wer kein Terminal hat, kommt über Dateimanager oder FTP an die Datei), danach Passkey-Onboarding |
 | 6 | 13.11.2026 | Wunsch Hoang («ich vermisse etliche Datenbankfunktionen … db dump, backup, optimierung, repair»): Feinabgleich mit phpMyAdmin im [Funktionsraster § 10](funktionsraster.md#10-feinabgleich-operationen-für-datenbank-und-tabelle-13112026); neu **O-10** (Export, Import, Sicherung und Wartung aus den Menüs von Datenbank und Tabelle), **W-06** (Reparieren, Prüfsumme, Indizes neu aufbauen), **S-10** (Tabellenoptionen), **S-11** (Tabelle in eine andere Datenbank kopieren oder verschieben), **S-12** (Zeichensatz einer Datenbank) |
 | 7 | 13.11.2026 | Wunsch Hoang («für die Aktualisierung möchte ich, dass es über die Web-Oberfläche updaten kann»): neu **B-09** — Aktualisieren über die Oberfläche für Installationen aus dem Release-Archiv (Web-Installer oder hochgeladen), mit Signaturprüfung, Wartungsmodus und Rückkehr zur bisherigen Version, wenn ein Schritt scheitert |
+| 8 | 18.11.2026 | Wunsch Hoang («ähnliche Datenbanken zusammenfassen, damit nicht so viel angezeigt wird — quasi als Baum, in phpMyAdmin geht das auch»): **O-01** ergänzt — Datenbanken bzw. Schemas mit gemeinsamem Namensanfang bis zum ersten `_` als Gruppe im Navigator, wie phpMyAdmin (`NavigationTreeEnableGrouping`); keine neue Anforderung |
 
 ## 1. Ausgangslage und Problem
 
@@ -115,7 +116,7 @@ Priorität nach MoSCoW: **M** Must · **S** Should · **C** Could · **W** Won't
 
 | Nr. | Anforderung | Prio | Stufe | Abnahme |
 |---|---|---|---|---|
-| O-01 | **Navigator:** Verbindung → Datenbank → Schema (PostgreSQL) → Objektgruppen → Objekte, mit Suche | M | 1 | Durchlauf mit 1'000 Tabellen flüssig (N-01); Katalog übergibt das Schema immer ausdrücklich (MariaDB listet sonst alle Datenbanken) — F-1, F-3 |
+| O-01 | **Navigator:** Verbindung → Datenbank → Schema (PostgreSQL) → Objektgruppen → Objekte, mit Suche; Datenbanken bzw. Schemas mit gemeinsamem Namensanfang bis zum ersten `_` als Gruppe (wie phpMyAdmin, seit Fassung 8) | M | 1 | Durchlauf mit 1'000 Tabellen flüssig (N-01); Katalog übergibt das Schema immer ausdrücklich (MariaDB listet sonst alle Datenbanken) — F-1, F-3 |
 | O-02 | **Befehlspalette ⌘K:** Objekte öffnen, Aktionen ausführen, Verbindung wechseln, zuletzt Benutztes | M | 1 | Test der Suchquelle; Durchlauf nur mit Tastatur |
 | O-03 | **Reiter** für offene Objekte und Abfragen; bleiben beim Neuladen | S | 1 | Durchlauf |
 | O-04 | **Gleiche Bildschirme und Begriffe** für alle Treiber; Besonderheiten mit Erklärung | M | 1 | Bildschirmfotos derselben Tabelle in allen vier Datenbanken nebeneinander |
@@ -217,6 +218,8 @@ Priorität nach MoSCoW: **M** Must · **S** Should · **C** Could · **W** Won't
 | N-04 | **Kompatibilität:** MariaDB ab 10.6, MySQL ab 8.0, PostgreSQL ab 14, SQLite ab 3.35 (Annahme R-15) | M | 1 | Feasibility prüft die Untergrenzen |
 | N-05 | Kurze Hilfe in der Oberfläche; Projekt-Doku nach DSDM, bei jedem Commit nachgeführt | S | 2 | Doku-Prüfung im Commit |
 | N-06 | Sprache: Deutsch und Englisch, Sie-Form, Bezeichner im Code englisch | M | 1 | Test über Sprachdateien |
+
+**Zählung Fassung 8** (18.11.2026): unverändert 87 Anforderungen — O-01 erweitert.
 
 **Zählung Fassung 7** (13.11.2026): 87 Anforderungen — M 44, S 31, C 12; neu B-09 (M), nach v1.0.
 

@@ -49,12 +49,16 @@ export type Workspace = {
         maintenance: { key: string; forTables: boolean }[];
     };
     databases: string[] | null;
+    /** Dieselben Datenbanken für den Navigator, gruppiert wie schemaTree. */
+    databaseTree: { group: string | null; names: string[] }[] | null;
     database: string | null;
     /** Verbindung auf eine Datenbank festgelegt — Datenbanken (MySQL, MariaDB) lassen sich dann nicht löschen. */
     databaseFixed: boolean;
     databaseLabel: string | null;
     schemaKind: 'schema' | 'database';
     schemas: string[];
+    /** Dieselben Namen für den Navigator: mit gemeinsamem Anfang bis zum ersten «_» als Gruppe (wie phpMyAdmin). */
+    schemaTree: { group: string | null; names: string[] }[];
     schema: string | null;
     groups: NavigatorGroup[];
 };

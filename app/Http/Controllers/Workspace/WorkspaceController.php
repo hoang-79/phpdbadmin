@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DatabaseConnection;
 use App\Models\User;
 use App\Services\Catalog\Catalog;
+use App\Services\Catalog\NameGroups;
 use App\Support\SchemaOverview;
 use App\Support\Translations;
 use Closure;
@@ -154,6 +155,7 @@ class WorkspaceController extends Controller
                 ],
                 // PostgreSQL mit «alle Datenbanken»: Auswahl im Navigator, die gewählte in der Adresse (?db=).
                 'databases' => $databases,
+                'databaseTree' => $databases === null ? null : NameGroups::of($databases),
                 'database' => $database,
                 // Verbindung auf eine Datenbank festgelegt: Datenbanken (MySQL, MariaDB) lassen sich dann nicht löschen.
                 'databaseFixed' => $connection->database !== null,
@@ -164,6 +166,8 @@ class WorkspaceController extends Controller
                 },
                 'schemaKind' => $connection->driver === DatabaseDriver::Postgres ? 'schema' : 'database',
                 'schemas' => $schemas,
+                // Navigator: Namen mit gemeinsamem Anfang bis zum ersten «_» als Gruppe (wie phpMyAdmin).
+                'schemaTree' => NameGroups::of($schemas),
                 'schema' => $schema,
                 'groups' => $groups,
             ],
