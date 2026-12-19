@@ -121,9 +121,10 @@ class RoundTripTest extends TestCase
         $this->assertSame(array_values(self::TRICKY_TEXTS), array_column($rows, 'name'));
         $this->assertNull($rows[0]['notiz']);
         $this->assertSame(base64_encode("\x00\x01\xFF\xFEabc"), $rows[0]['foto']);
-        // JSON-Spalten eingebettet, wo der Treiber sie als JSON kennt; MariaDB und SQLite speichern sie als Text.
+        // JSON-Spalten eingebettet, wo der Treiber sie als JSON kennt; SQLite speichert sie als Text. MariaDB meldet
+        // longtext mit json_valid-Check seit Laravel 13.46 als json (laravel/framework#62724).
         $this->assertEquals(
-            in_array($driver, [DatabaseDriver::MySql, DatabaseDriver::Postgres], true) ? ['a' => [1, 2], 'b' => 1, 'ä' => 'ö'] : '{"b": 1, "a": [1, 2], "ä": "ö"}',
+            in_array($driver, [DatabaseDriver::MySql, DatabaseDriver::MariaDb, DatabaseDriver::Postgres], true) ? ['a' => [1, 2], 'b' => 1, 'ä' => 'ö'] : '{"b": 1, "a": [1, 2], "ä": "ö"}',
             $rows[0]['meta'],
         );
         $this->assertSame(0.30000000000000004, $rows[1]['wert']);
