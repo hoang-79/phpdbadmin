@@ -343,9 +343,7 @@ const inputClass =
                     >
                         <table class="w-full table-fixed">
                             <caption class="sr-only">
-                                {{
-                                    t('Beispiele vorher und nachher')
-                                }}
+                                {{ t('Beispiele vorher und nachher') }}
                             </caption>
                             <thead class="bg-muted text-left">
                                 <tr>
