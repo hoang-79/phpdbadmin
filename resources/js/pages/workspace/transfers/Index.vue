@@ -75,7 +75,7 @@ const transfers = useTransferPolling(
 );
 
 const formats: { value: TransferFormat; label: string; hint: string }[] = [
-    { value: 'csv', label: 'CSV', hint: t('für Tabellenkalkulation') },
+    { value: 'csv', label: 'CSV', hint: t('Werte unverändert') },
     { value: 'json', label: 'JSON', hint: t('eine Zeile je Objekt') },
     { value: 'sql', label: 'SQL', hint: t('INSERT, Struktur oder beides') },
     { value: 'xlsx', label: 'Excel', hint: t('XLSX, ein Blatt je Tabelle') },
@@ -411,6 +411,16 @@ const selectClass =
                             {{
                                 t(
                                     'CSV gibt es nur für eine Tabelle — für eine ganze Datenbank wählen Sie JSON oder SQL.',
+                                )
+                            }}
+                        </p>
+                        <p
+                            v-else-if="exportForm.format === 'csv'"
+                            class="text-xs text-muted-foreground"
+                        >
+                            {{
+                                t(
+                                    'Beginnt ein Wert mit =, +, - oder @, liest eine Tabellenkalkulation ihn als Formel. Zum Öffnen in Excel wählen Sie das Format Excel.',
                                 )
                             }}
                         </p>

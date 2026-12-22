@@ -208,7 +208,7 @@ class ObjectControllerTest extends TestCase
             ->assertJsonPath('message', 'Zu viele Abrufe in kurzer Zeit. In 60 Sekunden geht es weiter.');
         $this->postJson(route('workspace.sql.run', $connection), ['sql' => 'select 1', 'mode' => 'statement', 'cursor' => 1, 'run' => 'lauf-0001'])
             ->assertTooManyRequests();
-        $this->get(route('workspace.object', [$connection, 'main', 'notes']))->assertTooManyRequests();
+        $this->get(route('workspace.object', [$connection, 'main', 'notes']))->assertTooManyRequests()->assertSee('In 60 Sekunden geht es weiter.');
         $this->get(route('workspace.search', $connection))->assertTooManyRequests();
 
         $this->travel(61)->seconds();
