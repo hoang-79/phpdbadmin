@@ -163,6 +163,26 @@ return [
         'retention_hours' => (int) env('PHPDBADMIN_TRANSFERS_RETENTION_HOURS', 24),
         // Zeitlimit je Anweisung während eines Auftrags: länger als im Arbeitsbildschirm (Pakete, Indizes beim Import).
         'statement_timeout_ms' => (int) env('PHPDBADMIN_TRANSFERS_STATEMENT_TIMEOUT_MS', 600000),
+        // Obergrenzen eines Exports, auch im Hintergrund; darüber bricht der Auftrag mit Meldung ab. 0 = ohne Grenze.
+        'max_rows' => (int) env('PHPDBADMIN_TRANSFERS_MAX_ROWS', 5000000),
+        'max_bytes' => (int) env('PHPDBADMIN_TRANSFERS_MAX_MB', 2048) * 1024 * 1024,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mengenbremse je Konto
+    |--------------------------------------------------------------------------
+    |
+    | Wer ein Konto übernimmt, soll nicht unbegrenzt Daten abziehen. `transfers_*` zählt gestartete Exporte und
+    | Sicherungen zusammen, `reads_per_minute` jeden Abruf, der Zeilen liefert: SQL-Editor, Raster, einzelne Zeile,
+    | Kopieren, Suche über ein Schema. 0 schaltet die jeweilige Grenze ab.
+    |
+    */
+
+    'limits' => [
+        'transfers_per_hour' => (int) env('PHPDBADMIN_TRANSFERS_PER_HOUR', 20),
+        'transfers_per_day' => (int) env('PHPDBADMIN_TRANSFERS_PER_DAY', 60),
+        'reads_per_minute' => (int) env('PHPDBADMIN_READS_PER_MINUTE', 120),
     ],
 
     /*
@@ -272,6 +292,8 @@ return [
         ]))))),
         // Höchstdauer eines Werkzeugs im Hintergrund; in der Anfrage (ohne Worker) höchstens 280 Sekunden.
         'timeout_seconds' => (int) env('PHPDBADMIN_BACKUP_TIMEOUT', 3600),
+        // Obergrenze der Datei; darüber bricht die Sicherung mit Meldung ab. 0 = ohne Grenze.
+        'max_bytes' => (int) env('PHPDBADMIN_BACKUP_MAX_MB', 10240) * 1024 * 1024,
     ],
 
 ];

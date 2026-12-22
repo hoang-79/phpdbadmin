@@ -24,6 +24,8 @@ export type ApiFailure =
           };
       }
     | { reason: 'network'; message: string }
+    // Mengenbremse je Konto (429): sagt, wann es weitergeht.
+    | { reason: 'throttled'; message: string }
     | {
           reason: 'confirm';
           dangers: { sql: string; reason: string }[];

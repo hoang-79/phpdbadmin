@@ -195,6 +195,8 @@ function explain(error: unknown): string {
             return t('Die Verbindung zur Datenbank ist abgerissen: :reason', {
                 reason: error.failure.problem.title,
             });
+        case 'throttled':
+            return error.failure.message;
         case 'empty':
             return t('Da steht keine Anweisung — nur Kommentare oder nichts.');
         default:

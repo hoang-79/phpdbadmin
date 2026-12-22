@@ -1849,5 +1849,10 @@
     "Sicherung der bisherigen Version: :path": "Backup of the previous version: :path",
     "Auf Version :version aktualisieren?": "Update to version :version?",
     "Während das Programm ausgetauscht wird, ist phpdbadmin für alle anderen Konten nicht erreichbar — meist wenige Sekunden. Ein Export oder Import, der gerade im Hintergrund läuft, kann dabei abbrechen.": "While the program is being replaced, phpdbadmin is unavailable to all other accounts — usually for a few seconds. An export or import running in the background at that moment may stop.",
-    "Lassen Sie diese Seite offen, bis alle vier Schritte erledigt sind.": "Keep this page open until all four steps are done."
+    "Lassen Sie diese Seite offen, bis alle vier Schritte erledigt sind.": "Keep this page open until all four steps are done.",
+    "Zu viele Exporte und Sicherungen in kurzer Zeit. In :minutes Minuten geht es weiter.": "Too many exports and backups in a short time. You can continue in :minutes minutes.",
+    "Zu viele Abrufe in kurzer Zeit. In :seconds Sekunden geht es weiter.": "Too many requests in a short time. You can continue in :seconds seconds.",
+    "Der Export hat mehr als :limit Zeilen und wurde abgebrochen. Wählen Sie weniger, oder die Person, die phpdbadmin betreibt, erhöht PHPDBADMIN_TRANSFERS_MAX_ROWS.": "The export has more than :limit rows and was stopped. Choose less, or ask whoever runs phpdbadmin to raise PHPDBADMIN_TRANSFERS_MAX_ROWS.",
+    "Der Export ist grösser als :limit MB und wurde abgebrochen. Wählen Sie weniger, oder die Person, die phpdbadmin betreibt, erhöht PHPDBADMIN_TRANSFERS_MAX_MB.": "The export is larger than :limit MB and was stopped. Choose less, or ask whoever runs phpdbadmin to raise PHPDBADMIN_TRANSFERS_MAX_MB.",
+    "Die Sicherung ist grösser als :limit MB und wurde abgebrochen. Die Grenze setzt die Person, die phpdbadmin betreibt, mit PHPDBADMIN_BACKUP_MAX_MB.": "The backup is larger than :limit MB and was stopped. Whoever runs phpdbadmin sets the limit with PHPDBADMIN_BACKUP_MAX_MB."
 }

@@ -374,6 +374,8 @@ function explain(error: unknown): string {
             });
         case 'query':
             return error.failure.error.message;
+        case 'throttled':
+            return error.failure.message;
         default:
             return t('Die Zeilen liessen sich nicht laden.');
     }

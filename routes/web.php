@@ -79,7 +79,7 @@ Route::middleware('auth')->group(function () {
 
         // SQL-Editor (Q-01 bis Q-04, Q-07, Q-09).
         Route::get('sql', [SqlController::class, 'show'])->name('workspace.sql');
-        Route::post('sql/run', [SqlController::class, 'run'])->name('workspace.sql.run');
+        Route::post('sql/run', [SqlController::class, 'run'])->middleware('throttle:workspace-read')->name('workspace.sql.run');
         Route::post('sql/cancel', [SqlController::class, 'cancel'])->name('workspace.sql.cancel');
         // EXPLAIN als Baum mit Hinweisen (Q-06).
         Route::post('sql/explain', [ExplainController::class, 'explain'])->name('workspace.sql.explain');
@@ -89,15 +89,15 @@ Route::middleware('auth')->group(function () {
         // SQL-Hilfe mit KI (Q-08): nur eingeschaltet, nur mit eigenem Schlüssel.
         Route::post('sql/assist', SqlAssistController::class)->middleware('throttle:ai-assist')->name('workspace.sql.assist');
         Route::prefix('s/{schema}/o/{object}')->where(['schema' => '[^/]+', 'object' => '[^/]+'])->group(function () {
-            Route::get('/', [ObjectController::class, 'data'])->name('workspace.object');
+            Route::get('/', [ObjectController::class, 'data'])->middleware('throttle:workspace-read')->name('workspace.object');
             Route::get('structure', [ObjectController::class, 'structure'])->name('workspace.object.structure');
             // Laravel-Migration aus der Tabelle (S-09).
             Route::get('migration', MigrationController::class)->name('workspace.object.migration');
-            Route::get('rows', [ObjectController::class, 'rows'])->name('workspace.object.rows');
+            Route::get('rows', [ObjectController::class, 'rows'])->middleware('throttle:workspace-read')->name('workspace.object.rows');
             Route::get('count', [ObjectController::class, 'count'])->name('workspace.object.count');
-            Route::get('row', [ObjectController::class, 'row'])->name('workspace.object.row');
+            Route::get('row', [ObjectController::class, 'row'])->middleware('throttle:workspace-read')->name('workspace.object.row');
             Route::put('view', [ObjectController::class, 'saveView'])->name('workspace.object.view');
-            Route::get('copy', [RowChangeController::class, 'copy'])->name('workspace.object.copy');
+            Route::get('copy', [RowChangeController::class, 'copy'])->middleware('throttle:workspace-read')->name('workspace.object.copy');
             Route::post('changes/preview', [RowChangeController::class, 'preview'])->name('workspace.object.changes.preview');
             Route::post('changes', [RowChangeController::class, 'apply'])->name('workspace.object.changes');
             Route::post('changes/{audit}/undo', [RowChangeController::class, 'undo'])->whereNumber('audit')->name('workspace.object.changes.undo');
@@ -140,7 +140,7 @@ Route::middleware('auth')->group(function () {
         Route::post('s/{schema}/diagram/svg', [DiagramController::class, 'svg'])->where('schema', '[^/]+')->name('workspace.diagram.svg');
 
         // Suche über ein ganzes Schema (D-08), nur lesen.
-        Route::get('search', [SearchController::class, 'index'])->name('workspace.search');
+        Route::get('search', [SearchController::class, 'index'])->middleware('throttle:workspace-read')->name('workspace.search');
 
         // Server-Verwaltung (W-01 bis W-05): ansehen mit Zugang, ändern nur mit «verwalten» und ohne Schreibschutz.
         Route::get('server', Server\OverviewController::class)->name('workspace.server');
@@ -158,11 +158,11 @@ Route::middleware('auth')->group(function () {
         Route::prefix('transfers')->name('workspace.transfers.')->group(function () {
             Route::get('/', [TransferController::class, 'index'])->name('index');
             Route::get('status', [TransferController::class, 'status'])->name('status');
-            Route::post('export', [TransferController::class, 'export'])->name('export');
+            Route::post('export', [TransferController::class, 'export'])->middleware('throttle:transfers')->name('export');
             Route::post('analyze', [TransferController::class, 'analyze'])->name('analyze');
             // Sicherung und Wiederherstellung über die Werkzeuge des Servers (E-03).
             Route::get('backup', [BackupController::class, 'index'])->name('backup');
-            Route::post('backup', [BackupController::class, 'store'])->name('backup.store');
+            Route::post('backup', [BackupController::class, 'store'])->middleware('throttle:transfers')->name('backup.store');
             Route::post('restore', [BackupController::class, 'restore'])->name('restore');
             Route::post('import', [ImportController::class, 'store'])->name('import');
             Route::get('{transfer}', [ImportController::class, 'edit'])->whereUlid('transfer')->name('edit');

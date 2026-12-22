@@ -23,6 +23,7 @@ use Illuminate\Queue\Events\JobPopping;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\Concerns\TargetDatabases;
 use Tests\Concerns\TransferSamples;
@@ -93,6 +94,36 @@ class TransferRunnerTest extends TestCase
         Queue::assertNotPushed(RunExport::class);
         $this->assertSame(TransferStatus::Done, $transfer->refresh()->status);
         $this->assertFalse($transfer->in_background);
+    }
+
+    /**
+     * Obergrenzen gelten auch im Hintergrund: Der Auftrag bricht mit Meldung ab und lässt keine Datei liegen.
+     */
+    #[DataProvider('upperLimits')]
+    public function test_export_over_an_upper_limit_stops_and_leaves_no_file(string $setting, TransferFormat $format, string $variable): void
+    {
+        Storage::fake(Transfer::DISK);
+        config(['phpdbadmin.transfers.'.$setting => 3]);
+        $transfer = $this->exportOf($this->sqliteSamples());
+        $transfer->update(['format' => $format]);
+
+        app(TransferRunner::class)->start($transfer);
+
+        $this->assertSame(TransferStatus::Failed, $transfer->refresh()->status);
+        $this->assertStringContainsString($variable, json_encode($transfer->error) ?: '');
+        $this->assertSame([], Storage::disk(Transfer::DISK)->allFiles());
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: TransferFormat, 2: string}>
+     */
+    public static function upperLimits(): array
+    {
+        return [
+            'Zeilen' => ['max_rows', TransferFormat::Csv, 'PHPDBADMIN_TRANSFERS_MAX_ROWS'],
+            'Bytes, CSV' => ['max_bytes', TransferFormat::Csv, 'PHPDBADMIN_TRANSFERS_MAX_MB'],
+            'Bytes, Excel (Zielstrom noch leer)' => ['max_bytes', TransferFormat::Xlsx, 'PHPDBADMIN_TRANSFERS_MAX_MB'],
+        ];
     }
 
     public function test_queue_counts_as_worked_only_while_a_worker_reports_in(): void
