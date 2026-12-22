@@ -15,6 +15,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\Concerns\TargetDatabases;
@@ -106,6 +107,12 @@ class RowEditorTest extends TestCase
         $this->assertStringNotContainsString('Anna Muster', (string) $entry->sql);
         $this->assertStringNotContainsString('Carla', (string) $entry->sql);
         $this->assertSame(3, ChangeSnapshot::query()->where('audit_log_id', $result['auditId'])->count());
+
+        // Zeilen aus der Zieldatenbank stehen nur verschlüsselt in der App-Datenbank.
+        $stored = json_encode(DB::table('change_snapshots')->get()) ?: '';
+        $this->assertStringNotContainsString('Anna Muster', $stored);
+        $this->assertStringNotContainsString('Carla', $stored);
+        $this->assertSame('Anna Muster', ChangeSnapshot::query()->orderBy('position')->first()?->after['name'] ?? null);
     }
 
     #[DataProvider('drivers')]
