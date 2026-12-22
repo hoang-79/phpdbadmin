@@ -37,6 +37,10 @@ return [
     | Code per Mail: Gültigkeit in Minuten, Fehlversuche bis zur Sperre, Wartezeit bis «Code erneut senden».
     | Einladungen: Gültigkeit in Tagen.
     |
+    | `require_passkey`: Der Code per Mail reicht nur noch, um den ersten Passkey anzulegen. Wer schon einen hat, meldet
+    | sich damit an — ein übernommenes Postfach öffnet dann kein Konto mehr. Braucht HTTPS. Passkey verloren:
+    | `php artisan phpdbadmin:reset-passkeys name@example.ch`.
+    |
     */
 
     'login' => [
@@ -44,6 +48,7 @@ return [
         'code_attempts' => (int) env('PHPDBADMIN_CODE_ATTEMPTS', 5),
         'resend_seconds' => (int) env('PHPDBADMIN_RESEND_SECONDS', 60),
         'invitation_days' => (int) env('PHPDBADMIN_INVITATION_DAYS', 7),
+        'require_passkey' => (bool) env('PHPDBADMIN_REQUIRE_PASSKEY', false),
     ],
 
     /*

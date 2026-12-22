@@ -26,6 +26,8 @@ const props = defineProps<{
     isFirstUser: boolean;
     hasPasskey: boolean;
     canRegister: boolean;
+    // Passkey-Pflicht: kein Weg daran vorbei.
+    required: boolean;
     continueUrl: string;
 }>();
 
@@ -141,9 +143,13 @@ onMounted(() => {
         <Notice v-else variant="warning">
             <Interpolate
                 :text="
-                    t(
-                        'Dieser Browser unterstützt keine Passkeys. Sie melden sich weiter mit einem Code an :email an und können den Passkey später unter «Konto» anlegen.',
-                    )
+                    required
+                        ? t(
+                              'Dieser Browser unterstützt keine Passkeys, und phpdbadmin verlangt hier einen. Melden Sie sich in einem anderen Browser mit einem Code an :email an.',
+                          )
+                        : t(
+                              'Dieser Browser unterstützt keine Passkeys. Sie melden sich weiter mit einem Code an :email an und können den Passkey später unter «Konto» anlegen.',
+                          )
                 "
             >
                 <template #email
@@ -153,6 +159,7 @@ onMounted(() => {
         </Notice>
 
         <Link
+            v-if="!required"
             :href="continueUrl"
             class="self-center text-sm text-text-secondary underline underline-offset-2 hover:text-foreground"
         >

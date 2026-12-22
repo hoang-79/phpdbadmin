@@ -127,6 +127,7 @@ final class AuditPresenter
             'account.sessions_ended' => __('Andere Sitzungen beendet'),
             'passkey.registered' => __('Passkey hinzugefügt'),
             'passkey.deleted' => __('Passkey entfernt'),
+            'passkey.reset' => __('Passkeys zurückgesetzt'),
             'connection.created' => __('Verbindung angelegt'),
             'connection.updated' => __('Verbindung geändert'),
             'connection.deleted' => __('Verbindung entfernt'),

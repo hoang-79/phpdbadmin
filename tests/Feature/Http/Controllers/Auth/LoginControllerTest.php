@@ -78,6 +78,31 @@ class LoginControllerTest extends TestCase
             ->assertRedirect(route('home'));
     }
 
+    /** Passkey-Pflicht: Ein übernommenes Postfach öffnet kein Konto mehr, das schon einen Passkey hat. */
+    public function test_required_passkey_refuses_the_code_of_an_account_that_has_one(): void
+    {
+        config(['phpdbadmin.login.require_passkey' => true]);
+        $user = User::factory()->create();
+        $user->passkeys()->create(['name' => 'MacBook', 'credential_id' => 'abc', 'credential' => ['test' => true]]);
+        $this->post(route('login.code'), ['email' => $user->email]);
+
+        $this->post(route('login.code.verify'), ['code' => $this->sentCode($user)])->assertSessionHasErrors('code');
+
+        $this->assertGuest();
+        $this->assertSame(['method' => 'code', 'reason' => 'passkey_required'], AuditEntry::query()->where('action', 'auth.failed')->sole()->context);
+    }
+
+    public function test_required_passkey_still_lets_an_account_without_one_in_to_create_it(): void
+    {
+        config(['phpdbadmin.login.require_passkey' => true]);
+        $user = User::factory()->create();
+        $this->post(route('login.code'), ['email' => $user->email]);
+
+        $this->post(route('login.code.verify'), ['code' => $this->sentCode($user)])->assertRedirect(route('onboarding'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_fresh_installation_shows_setup_instead_of_login(): void
     {
         $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->where('needsSetup', true));

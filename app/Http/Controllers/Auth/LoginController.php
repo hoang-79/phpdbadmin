@@ -85,6 +85,15 @@ class LoginController extends Controller
             ]);
         }
 
+        // Passkey-Pflicht: Der Code belegt nur den Zugriff auf das Postfach. Das zu sagen verrät hier nichts mehr.
+        if (config('phpdbadmin.login.require_passkey') && $user->hasPasskeysEnabled()) {
+            $this->audit->record('auth.failed', $user, context: ['method' => 'code', 'reason' => 'passkey_required']);
+
+            throw ValidationException::withMessages([
+                'code' => __('Dieses Konto meldet sich nur mit seinem Passkey an. Ist er verloren, setzt ihn die Person zurück, die phpdbadmin betreibt.'),
+            ]);
+        }
+
         Auth::login($user);
 
         $request->session()->regenerate();
