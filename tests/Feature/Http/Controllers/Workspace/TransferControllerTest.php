@@ -110,6 +110,12 @@ class TransferControllerTest extends TestCase
         $this->assertSame('kunden-'.now('Europe/Zurich')->format('Y-m-d').'.csv', $transfer->file_name);
         $this->assertNotSame(now('UTC')->format('Y-m-d'), now('Europe/Zurich')->format('Y-m-d'));
 
+        // Bleibt im Protokoll, wenn Auftrag und Datei nach 24 Stunden weg sind.
+        $entry = AuditEntry::query()->where('action', 'transfer.export')->sole();
+        $this->assertSame([$this->user->id, $connection->id, $transfer->target, $transfer->rows], [$entry->user_id, $entry->connection_id, $entry->target, $entry->affected_rows]);
+        $this->assertSame(['csv', $transfer->rows, $transfer->file_size], [$entry->context['format'] ?? null, $entry->context['rows'] ?? null, $entry->context['size'] ?? null]);
+        $this->assertGreaterThan(0, $entry->affected_rows);
+
         $download = $this->get(route('workspace.transfers.download', [$connection, $transfer->id]))->assertOk();
         $this->assertStringContainsString('kunden-'.now('Europe/Zurich')->format('Y-m-d').'.csv', (string) $download->headers->get('content-disposition'));
         $this->assertStringStartsWith("id,name,notiz,betrag,wert,aktiv,erstellt,meta\r\n1,Jürg Müller,,", $download->streamedContent());
@@ -169,6 +175,62 @@ class TransferControllerTest extends TestCase
         $download = $this->get(route('workspace.transfers.download', [$connection, $transfer->id]))->assertOk();
         $this->assertSame('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $download->headers->get('content-type'));
         $this->assertStringStartsWith("PK\x03\x04", $download->streamedContent());
+    }
+
+    /** Mengenbremse: Wer ein Konto übernimmt, soll nicht beliebig viele Exporte abziehen. */
+    public function test_exports_are_limited_per_account(): void
+    {
+        Storage::fake(Transfer::DISK);
+        config(['phpdbadmin.limits.transfers_per_hour' => 2]);
+        $connection = $this->sqliteSamples();
+        $export = ['format' => 'csv', 'scope' => 'table', 'schema' => 'main', 'table' => 'kunden', 'delimiter' => 'comma', 'binary' => 'skip'];
+
+        $this->actingAs($this->user);
+        $this->post(route('workspace.transfers.export', $connection), $export)->assertSessionHasNoErrors();
+        $this->post(route('workspace.transfers.export', $connection), $export)->assertSessionHasNoErrors();
+        $this->from(route('workspace.transfers.index', $connection))
+            ->post(route('workspace.transfers.export', $connection), $export)
+            ->assertRedirect(route('workspace.transfers.index', $connection))
+            ->assertSessionHasErrors(['scope' => 'Zu viele Exporte und Sicherungen in kurzer Zeit. In 60 Minuten geht es weiter.']);
+        $this->assertSame(2, Transfer::query()->count());
+
+        // Ein anderes Konto zählt für sich.
+        $other = User::factory()->create();
+        $own = DatabaseConnection::factory()->for($other, 'owner')->sqlite((string) $connection->sqlite_path)->create();
+        $this->actingAs($other)->post(route('workspace.transfers.export', $own), $export)->assertSessionHasNoErrors();
+        $this->assertSame(3, Transfer::query()->count());
+    }
+
+    public function test_exports_are_limited_per_day_as_well(): void
+    {
+        Storage::fake(Transfer::DISK);
+        config(['phpdbadmin.limits.transfers_per_hour' => 1, 'phpdbadmin.limits.transfers_per_day' => 2]);
+        $connection = $this->sqliteSamples();
+        $export = ['format' => 'csv', 'scope' => 'table', 'schema' => 'main', 'table' => 'kunden', 'delimiter' => 'comma', 'binary' => 'skip'];
+        $this->actingAs($this->user);
+
+        $this->post(route('workspace.transfers.export', $connection), $export)->assertSessionHasNoErrors();
+        $this->travel(61)->minutes();
+        $this->post(route('workspace.transfers.export', $connection), $export)->assertSessionHasNoErrors();
+        $this->travel(61)->minutes();
+        $this->post(route('workspace.transfers.export', $connection), $export)->assertSessionHasErrors('scope');
+        $this->assertSame(2, Transfer::query()->count());
+    }
+
+    public function test_limit_of_zero_switches_the_brake_off(): void
+    {
+        Storage::fake(Transfer::DISK);
+        config(['phpdbadmin.limits.transfers_per_hour' => 0, 'phpdbadmin.limits.transfers_per_day' => 0]);
+        $connection = $this->sqliteSamples();
+        $this->actingAs($this->user);
+
+        foreach (range(1, 3) as $_) {
+            $this->post(route('workspace.transfers.export', $connection), [
+                'format' => 'csv', 'scope' => 'table', 'schema' => 'main', 'table' => 'kunden', 'delimiter' => 'comma', 'binary' => 'skip',
+            ])->assertSessionHasNoErrors();
+        }
+
+        $this->assertSame(3, Transfer::query()->count());
     }
 
     public function test_backup_formats_are_not_offered_as_export(): void

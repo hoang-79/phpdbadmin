@@ -1,6 +1,6 @@
 # Sicherheit und Bedrohungen — phpdbadmin (F-7)
 
-**Stand:** 28.10.2026 · v0.1, nachgeführt 29.10.2026 (T-20, T-21 aus TB 10b) und 13.11.2026 (T-22, T-23 aus TB 14) — Bedrohungsmodell für ein Werkzeug, das Zugang zu allen verwalteten Datenbanken hat. Was mit einer Probe belegt ist, verweist auf `SecurityProbeTest` bzw. `ConnectionProbeTest`; der Rest ist Vorgabe für Foundation und Timeboxes und wird dort mit Tests belegt. Vorbild für die Prüfung vor v1.0: White-Box-Durchgang nach OWASP-Kategorien (Lehre aus Basalto und dem AIB Portal: grüne Pipeline ist keine Sicherheitsprüfung).
+**Stand:** 28.10.2026 · v0.1, nachgeführt 29.10.2026 (T-20, T-21 aus TB 10b), 13.11.2026 (T-22, T-23 aus TB 14) und 22.12.2026 (T-24, T-25) — Bedrohungsmodell für ein Werkzeug, das Zugang zu allen verwalteten Datenbanken hat. Was mit einer Probe belegt ist, verweist auf `SecurityProbeTest` bzw. `ConnectionProbeTest`; der Rest ist Vorgabe für Foundation und Timeboxes und wird dort mit Tests belegt. Vorbild für die Prüfung vor v1.0: White-Box-Durchgang nach OWASP-Kategorien (Lehre aus Basalto und dem AIB Portal: grüne Pipeline ist keine Sicherheitsprüfung).
 
 ## 1. Was zu schützen ist
 
@@ -40,9 +40,13 @@
 | T-21 | Formel-Injektion: ein Zellwert wie `=HYPERLINK(…)` wird in der Tabellenkalkulation zur Formel | Excel-Export schreibt Text nur als Inline-Text, nie als Formel; CSV bleibt unverändert (Daten wörtlich, TB 06) — Hinweis für TB 08 | **belegt** TB 10b, E-04 (`XlsxExportTest`) |
 | T-22 | Eine untergeschobene Aktualisierung bringt fremden Code auf den Server (manipuliertes Archiv, gefälschtes Manifest, ältere Version mit bekannter Lücke) | Manifest nur mit gültiger Ed25519-Signatur über Version, Dateiname, Grösse und Prüfsumme; Archiv gegen Grösse und SHA-256 geprüft, entpackt nur mit Pfadprüfung (ein oberster Ordner, kein `..`, keine Verknüpfungen) und nur mit der Version, die das Manifest nennt; nur neuere Versionen; Schlüssel in `phpdbadmin.release.public_key`, `phpdbadmin:release` baut nicht mit einem anderen | **belegt** TB 14, B-09 (`AppUpdaterTest`, `UpdateChannelTest`) |
 | T-23 | Aktualisieren als Hebel: Ein Konto ohne Verwaltungsrecht stösst sie an, oder jemand nutzt den Wartungsmodus, um die App zu sperren oder an ihm vorbeizukommen | Seite und Schritte nur für Administratoren (403 sonst), CSRF wie überall; Durchlass durch den Wartungsmodus nur als Cookie mit HMAC über ein Geheimnis je Aktualisierung, gültig bis zum Ende; Protokolleintrag für Erfolg und Scheitern; nach Fehlern Wartungsmodus aus und bisherige Version zurück | **belegt** TB 14, B-09 (`UpdateControllerTest`) |
+| T-24 | Massenabzug über ein übernommenes Konto: Exporte, Sicherungen und Abrufe in schneller Folge | Grenzen je Konto (Exporte und Sicherungen je Stunde und Tag, Abrufe je Minute), Obergrenzen je Export und Sicherung auch im Hintergrund; Passkey-Pflicht und Zugriff nur aus eigenen Netzen einstellbar | **belegt** `TransferControllerTest`, `BackupControllerTest`, `ObjectControllerTest`, `TransferRunnerTest`, `EnsurePasskeyIsRegisteredTest`, `RestrictToAllowedNetworksTest` |
+| T-25 | Die App-Datenbank oder ihre Sicherung verrät Zeilen aus den Zieldatenbanken | Änderungsverlauf verschlüsselt mit `APP_KEY`, Fristen für Verlauf, Protokoll und gescheiterte Aufträge | **belegt** `RowEditorTest`, `EncryptChangeSnapshotsTest` |
 
 ## 3. Restrisiken
 
 - **Der Server ist die Grenze.** Was ein Datenbank-Konto darf, darf phpdbadmin auch; Schreibschutz und Warnungen ersetzen kein Lesekonto.
 - **Mehrere Personen auf einer Installation** sehen, was ihre Rechte je Verbindung zulassen — Rechte auf Ebene einzelner Tabellen gibt es in phpdbadmin nicht (dafür sind die Konten des Servers da).
 - **KI-Hilfe (Q-08)** sendet das Schema an einen Anbieter — nur eingeschaltet, nur mit eigenem Schlüssel, nie Daten.
+- **Langsamer Abzug:** Die Grenzen je Konto bremsen, verhindern aber nicht, dass jemand mit gültiger Anmeldung über Tage Daten liest. Gelesene Seiten im Raster stehen nicht im Protokoll.
+- **Verlauf und gespeicherte Abfragen** liegen im Klartext in der App-Datenbank, weil sie durchsuchbar sein müssen; sie können eingetippte Personendaten enthalten.

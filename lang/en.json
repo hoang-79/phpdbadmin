@@ -700,7 +700,6 @@
     "Für diese Verbindung fehlt in dieser Sitzung das Passwort.": "The password for this connection is missing in this session.",
     "Für diese Verbindung ist kein Passwort gespeichert. Es gilt nur für diese Sitzung und liegt nie in der App-Datenbank.": "No password is stored for this connection. It applies to this session only and is never kept in the app database.",
     "Für Produktion ein Konto nur mit Leserechten — dann hilft der Schreibschutz doppelt.": "For production, an account with read privileges only — then the read-only protection helps twice over.",
-    "für Tabellenkalkulation": "for spreadsheets",
     "Ganze Datenbank": "Whole database",
     "Ganze Datenbanken löscht phpdbadmin hier nur bei PostgreSQL-Verbindungen mit «alle Datenbanken».": "phpdbadmin only drops whole databases here on PostgreSQL connections with “all databases”.",
     "Ganzer Zeitraum": "All time",
@@ -1849,5 +1848,19 @@
     "Sicherung der bisherigen Version: :path": "Backup of the previous version: :path",
     "Auf Version :version aktualisieren?": "Update to version :version?",
     "Während das Programm ausgetauscht wird, ist phpdbadmin für alle anderen Konten nicht erreichbar — meist wenige Sekunden. Ein Export oder Import, der gerade im Hintergrund läuft, kann dabei abbrechen.": "While the program is being replaced, phpdbadmin is unavailable to all other accounts — usually for a few seconds. An export or import running in the background at that moment may stop.",
-    "Lassen Sie diese Seite offen, bis alle vier Schritte erledigt sind.": "Keep this page open until all four steps are done."
+    "Lassen Sie diese Seite offen, bis alle vier Schritte erledigt sind.": "Keep this page open until all four steps are done.",
+    "Zu viele Exporte und Sicherungen in kurzer Zeit. In :minutes Minuten geht es weiter.": "Too many exports and backups in a short time. You can continue in :minutes minutes.",
+    "Zu viele Abrufe in kurzer Zeit. In :seconds Sekunden geht es weiter.": "Too many requests in a short time. You can continue in :seconds seconds.",
+    "Der Export hat mehr als :limit Zeilen und wurde abgebrochen. Wählen Sie weniger, oder die Person, die phpdbadmin betreibt, erhöht PHPDBADMIN_TRANSFERS_MAX_ROWS.": "The export has more than :limit rows and was stopped. Choose less, or ask whoever runs phpdbadmin to raise PHPDBADMIN_TRANSFERS_MAX_ROWS.",
+    "Der Export ist grösser als :limit MB und wurde abgebrochen. Wählen Sie weniger, oder die Person, die phpdbadmin betreibt, erhöht PHPDBADMIN_TRANSFERS_MAX_MB.": "The export is larger than :limit MB and was stopped. Choose less, or ask whoever runs phpdbadmin to raise PHPDBADMIN_TRANSFERS_MAX_MB.",
+    "Die Sicherung ist grösser als :limit MB und wurde abgebrochen. Die Grenze setzt die Person, die phpdbadmin betreibt, mit PHPDBADMIN_BACKUP_MAX_MB.": "The backup is larger than :limit MB and was stopped. Whoever runs phpdbadmin sets the limit with PHPDBADMIN_BACKUP_MAX_MB.",
+    "Legen Sie zuerst einen Passkey an.": "Create a passkey first.",
+    "Dieses Konto meldet sich nur mit seinem Passkey an. Ist er verloren, setzt ihn die Person zurück, die phpdbadmin betreibt.": "This account signs in with its passkey only. If it is lost, whoever runs phpdbadmin can reset it.",
+    "Dieser Browser unterstützt keine Passkeys, und phpdbadmin verlangt hier einen. Melden Sie sich in einem anderen Browser mit einem Code an :email an.": "This browser does not support passkeys, and phpdbadmin requires one here. Sign in with a code sent to :email in another browser.",
+    "Passkeys zurückgesetzt": "Passkeys reset",
+    "Daten exportiert": "Data exported",
+    "Werte unverändert": "values unchanged",
+    "Beginnt ein Wert mit =, +, - oder @, liest eine Tabellenkalkulation ihn als Formel. Zum Öffnen in Excel wählen Sie das Format Excel.": "If a value starts with =, +, - or @, a spreadsheet reads it as a formula. To open the data in Excel, choose the Excel format.",
+    "Kurz warten": "Please wait a moment",
+    "Zu viele Anfragen in kurzer Zeit.": "Too many requests in a short time."
 }

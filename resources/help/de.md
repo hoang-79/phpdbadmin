@@ -1,6 +1,6 @@
 ## Anmelden {#anmelden}
 
-phpdbadmin kennt kein Passwort für Konten. Sie melden sich mit einem **Passkey** an (Fingerabdruck, Gesicht oder Geräte-PIN) oder mit einem **Code per Mail**, der 10 Minuten gilt. Den Code tippen Sie Ziffer für Ziffer oder fügen ihn am Stück ein — sobald alle sechs Ziffern stehen, meldet phpdbadmin Sie an. Passkeys verwalten Sie unter _Konto → Sicherheit_.
+phpdbadmin kennt kein Passwort für Konten. Sie melden sich mit einem **Passkey** an (Fingerabdruck, Gesicht oder Geräte-PIN) oder mit einem **Code per Mail**, der 10 Minuten gilt. Den Code tippen Sie Ziffer für Ziffer oder fügen ihn am Stück ein — sobald alle sechs Ziffern stehen, meldet phpdbadmin Sie an. Passkeys verwalten Sie unter _Konto → Sicherheit_. Ihre Installation kann einen Passkey verlangen: Dann legen Sie ihn bei der ersten Anmeldung an, und der Code per Mail genügt danach nicht mehr.
 
 Neue Konten entstehen nur per **Einladung** durch eine Administratorin oder einen Administrator.
 
@@ -68,7 +68,7 @@ _Laravel-Migration_ auf der Seite Struktur erzeugt aus einer Tabelle eine Migrat
 
 ## Export und Import {#export-import}
 
-Im Menü _Datenbank_ einer Datenbank, unter _Weitere Aktionen_ einer Tabelle, im Menü der Verbindung oder mit _Exportieren_ im Kopf einer Tabelle: **CSV**, **JSON** oder **SQL**. Grosse Exporte laufen im Hintergrund; die Datei liegt 24 Stunden zum Herunterladen bereit.
+Im Menü _Datenbank_ einer Datenbank, unter _Weitere Aktionen_ einer Tabelle, im Menü der Verbindung oder mit _Exportieren_ im Kopf einer Tabelle: **CSV**, **JSON** oder **SQL**. Grosse Exporte laufen im Hintergrund; die Datei liegt 24 Stunden zum Herunterladen bereit. Wie viele Exporte und Sicherungen ein Konto je Stunde und Tag starten kann, ist begrenzt; jeder Export steht im Protokoll.
 
 Beim **Import** einer CSV-Datei ordnen Sie die Spalten zu und machen zuerst einen **Probelauf** — er zeigt Fehlerzeilen mit Zeilennummer und schreibt nichts. Eine SQL-Datei wird Anweisung für Anweisung ausgeführt.
 

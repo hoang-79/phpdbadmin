@@ -192,6 +192,29 @@ class ObjectControllerTest extends TestCase
         $this->actingAs($this->user)->putJson(route('workspace.object.view', [$foreign, 'main', 'notes']), ['hidden' => [], 'widths' => []])->assertNotFound();
     }
 
+    /** Mengenbremse je Konto über alle Abrufe, die Zeilen liefern; die Seite selbst antwortet mit der Fehlerseite. */
+    public function test_reading_rows_is_limited_per_account(): void
+    {
+        config(['phpdbadmin.limits.reads_per_minute' => 2]);
+        $connection = $this->sqliteConnection(rows: 5);
+        $this->actingAs($this->user);
+
+        $this->getJson(route('workspace.object.rows', [$connection, 'main', 'notes']))->assertOk();
+        $this->getJson(route('workspace.object.row', [$connection, 'main', 'notes', 'key' => ['3']]))->assertOk();
+        $this->getJson(route('workspace.object.rows', [$connection, 'main', 'notes']))
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After')
+            ->assertJsonPath('reason', 'throttled')
+            ->assertJsonPath('message', 'Zu viele Abrufe in kurzer Zeit. In 60 Sekunden geht es weiter.');
+        $this->postJson(route('workspace.sql.run', $connection), ['sql' => 'select 1', 'mode' => 'statement', 'cursor' => 1, 'run' => 'lauf-0001'])
+            ->assertTooManyRequests();
+        $this->get(route('workspace.object', [$connection, 'main', 'notes']))->assertTooManyRequests()->assertSee('In 60 Sekunden geht es weiter.');
+        $this->get(route('workspace.search', $connection))->assertTooManyRequests();
+
+        $this->travel(61)->seconds();
+        $this->getJson(route('workspace.object.rows', [$connection, 'main', 'notes']))->assertOk();
+    }
+
     public function test_errors_of_the_app_database_are_not_shown_as_connection_problems(): void
     {
         $connection = $this->sqliteConnection();

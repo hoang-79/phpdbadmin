@@ -12,6 +12,8 @@ use App\Support\SourceLocaleTranslator;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobPopping;
 use Illuminate\Queue\Events\JobProcessing;
@@ -77,6 +79,64 @@ class AppServiceProvider extends ServiceProvider
         // Einladungen verschicken Mails: je Konto höchstens zwanzig je Stunde.
         RateLimiter::for('invitations', fn (Request $request): Limit => Limit::perHour(20)
             ->by('invitations:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        $this->limitDataAccess();
+    }
+
+    /**
+     * Mengenbremse je Konto (config/phpdbadmin.php, `limits`): gestartete Exporte und Sicherungen, Abrufe von Zeilen.
+     */
+    protected function limitDataAccess(): void
+    {
+        RateLimiter::for('transfers', function (Request $request): array {
+            $account = 'transfers:'.($request->user()?->getAuthIdentifier() ?? $request->ip());
+            $limits = [];
+
+            foreach (['transfers_per_hour' => 3600, 'transfers_per_day' => 86400] as $key => $seconds) {
+                $max = (int) config('phpdbadmin.limits.'.$key);
+
+                if ($max > 0) {
+                    $limits[] = (new Limit($account.':'.$seconds, $max, $seconds))->response($this->tooManyTransfers(...));
+                }
+            }
+
+            return $limits;
+        });
+
+        RateLimiter::for('workspace-read', function (Request $request): Limit {
+            $max = (int) config('phpdbadmin.limits.reads_per_minute');
+
+            return $max > 0
+                ? Limit::perMinute($max)
+                    ->by('workspace-read:'.($request->user()?->getAuthIdentifier() ?? $request->ip()))
+                    ->response($this->tooManyReads(...))
+                : Limit::none();
+        });
+    }
+
+    /**
+     * @param  array<string, int|string>  $headers
+     */
+    private function tooManyTransfers(Request $request, array $headers): RedirectResponse
+    {
+        // Das Feld, unter dem die Seite den Fehler zeigt: «Umfang» beim Export, «Datenbank» bei der Sicherung.
+        return back()->withErrors([$request->routeIs('workspace.transfers.export') ? 'scope' : 'database' => __(
+            'Zu viele Exporte und Sicherungen in kurzer Zeit. In :minutes Minuten geht es weiter.',
+            ['minutes' => (int) ceil((int) ($headers['Retry-After'] ?? 60) / 60)],
+        )]);
+    }
+
+    /**
+     * @param  array<string, int|string>  $headers
+     */
+    private function tooManyReads(Request $request, array $headers): JsonResponse
+    {
+        $message = __('Zu viele Abrufe in kurzer Zeit. In :seconds Sekunden geht es weiter.', ['seconds' => (int) ($headers['Retry-After'] ?? 60)]);
+
+        // Eine Seite (Raster, Suche) zeigt die übliche Fehlerseite; zurückleiten könnte im Kreis führen.
+        abort_unless($request->expectsJson(), 429, $message, $headers);
+
+        return response()->json(['reason' => 'throttled', 'message' => $message], 429, $headers);
     }
 
     /**

@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schedule;
 // was Prunable ist. Braucht den Cron-Eintrag für `schedule:run`.
 Schedule::command('model:prune')->daily()->onOneServer()->withoutOverlapping();
 
+// Gescheiterte Aufträge der Warteschlange: Die Fehlermeldung kann Angaben zur Zieldatenbank enthalten.
+Schedule::command('queue:prune-failed', ['--hours' => 30 * 24])->daily()->onOneServer();
+
 // Lebenszeichen des Schedulers für die Systemprüfung (phpdbadmin:check): Läuft der Cron-Eintrag?
 Schedule::call(fn () => Cache::put(SystemCheck::SCHEDULE_HEARTBEAT, Date::now()->getTimestamp(), 3 * 86400))
     ->hourly()

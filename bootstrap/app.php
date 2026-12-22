@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsurePasskeyIsRegistered;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RestrictToAllowedNetworks;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Services\Audit\Masking;
@@ -32,10 +34,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trimStrings(except: [$literalValues]);
         $middleware->convertEmptyStringsToNull(except: [$literalValues]);
 
-        $middleware->web(append: [
+        $middleware->web(prepend: [
+            RestrictToAllowedNetworks::class,
+        ], append: [
             SecurityHeaders::class,
             EnsureAccountIsActive::class,
             SetLocale::class,
+            EnsurePasskeyIsRegistered::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

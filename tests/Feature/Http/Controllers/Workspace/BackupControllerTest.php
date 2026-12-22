@@ -87,6 +87,34 @@ class BackupControllerTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('workspace.transfers.download', [$connection, $transfer->id]))->assertNotFound();
     }
 
+    /** Sicherungen zählen in dieselbe Mengenbremse wie Exporte. */
+    public function test_backups_are_limited_per_account(): void
+    {
+        Storage::fake(Transfer::DISK);
+        config(['phpdbadmin.limits.transfers_per_hour' => 1]);
+        $connection = $this->connection();
+        $database = ['database' => basename((string) $connection->sqlite_path)];
+
+        $this->actingAs($this->user);
+        $this->post(route('workspace.transfers.backup.store', $connection), $database)->assertSessionHasNoErrors();
+        $this->post(route('workspace.transfers.backup.store', $connection), $database)->assertSessionHasErrors('database');
+        $this->assertSame(1, Transfer::query()->count());
+    }
+
+    public function test_backup_over_the_size_limit_leaves_no_file(): void
+    {
+        Storage::fake(Transfer::DISK);
+        config(['phpdbadmin.backup.max_bytes' => 1024]);
+        $connection = $this->connection();
+
+        $this->actingAs($this->user)->post(route('workspace.transfers.backup.store', $connection), ['database' => basename((string) $connection->sqlite_path)]);
+
+        $transfer = Transfer::query()->sole();
+        $this->assertSame(TransferStatus::Failed, $transfer->status);
+        $this->assertStringContainsString('PHPDBADMIN_BACKUP_MAX_MB', json_encode($transfer->error) ?: '');
+        $this->assertSame([], Storage::disk(Transfer::DISK)->allFiles());
+    }
+
     public function test_restore_replaces_the_content_after_confirmation(): void
     {
         $this->requireSqlite3();

@@ -171,7 +171,10 @@ watch(
                       ? t(
                             'Ihre Sitzung ist abgelaufen. Laden Sie die Seite neu und melden Sie sich an.',
                         )
-                      : t('Die Zeile liess sich nicht laden.');
+                      : error instanceof ApiError &&
+                          error.failure.reason === 'throttled'
+                        ? error.failure.message
+                        : t('Die Zeile liess sich nicht laden.');
         } finally {
             loading.value = false;
         }

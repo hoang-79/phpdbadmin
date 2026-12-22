@@ -172,6 +172,10 @@ class SystemCheck
             return CheckResult::ok('Adresse '.$url);
         }
 
+        if (config('phpdbadmin.login.require_passkey')) {
+            return CheckResult::fail('Passkey-Pflicht ohne HTTPS', 'So kann sich niemand anmelden: APP_URL auf https:// setzen oder PHPDBADMIN_REQUIRE_PASSKEY ausschalten.');
+        }
+
         return CheckResult::warn('Adresse '.$url.' ohne HTTPS', 'Passkeys gehen nur über HTTPS (oder localhost). APP_URL auf https:// setzen und ein Zertifikat einrichten.');
     }
 

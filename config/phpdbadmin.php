@@ -31,11 +31,30 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Zugriff nur aus bestimmten Netzen
+    |--------------------------------------------------------------------------
+    |
+    | IP-Adressen oder Netze (CIDR), aus denen phpdbadmin erreichbar ist, mit Komma getrennt; leer: von überall. Alle
+    | anderen bekommen 403, schon vor der Anmeldung. `/up` bleibt für die Überwachung offen. Hinter einem Proxy braucht
+    | es dazu PHPDBADMIN_TRUSTED_PROXIES.
+    |
+    */
+
+    'access' => [
+        'allowed_ips' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('PHPDBADMIN_ALLOWED_IPS', ''))))),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Anmeldung (ADR-008)
     |--------------------------------------------------------------------------
     |
     | Code per Mail: Gültigkeit in Minuten, Fehlversuche bis zur Sperre, Wartezeit bis «Code erneut senden».
     | Einladungen: Gültigkeit in Tagen.
+    |
+    | `require_passkey`: Der Code per Mail reicht nur noch, um den ersten Passkey anzulegen. Wer schon einen hat, meldet
+    | sich damit an — ein übernommenes Postfach öffnet dann kein Konto mehr. Braucht HTTPS. Passkey verloren:
+    | `php artisan phpdbadmin:reset-passkeys name@example.ch`.
     |
     */
 
@@ -44,6 +63,7 @@ return [
         'code_attempts' => (int) env('PHPDBADMIN_CODE_ATTEMPTS', 5),
         'resend_seconds' => (int) env('PHPDBADMIN_RESEND_SECONDS', 60),
         'invitation_days' => (int) env('PHPDBADMIN_INVITATION_DAYS', 7),
+        'require_passkey' => (bool) env('PHPDBADMIN_REQUIRE_PASSKEY', false),
     ],
 
     /*
@@ -163,6 +183,26 @@ return [
         'retention_hours' => (int) env('PHPDBADMIN_TRANSFERS_RETENTION_HOURS', 24),
         // Zeitlimit je Anweisung während eines Auftrags: länger als im Arbeitsbildschirm (Pakete, Indizes beim Import).
         'statement_timeout_ms' => (int) env('PHPDBADMIN_TRANSFERS_STATEMENT_TIMEOUT_MS', 600000),
+        // Obergrenzen eines Exports, auch im Hintergrund; darüber bricht der Auftrag mit Meldung ab. 0 = ohne Grenze.
+        'max_rows' => (int) env('PHPDBADMIN_TRANSFERS_MAX_ROWS', 5000000),
+        'max_bytes' => (int) env('PHPDBADMIN_TRANSFERS_MAX_MB', 2048) * 1024 * 1024,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mengenbremse je Konto
+    |--------------------------------------------------------------------------
+    |
+    | Wer ein Konto übernimmt, soll nicht unbegrenzt Daten abziehen. `transfers_*` zählt gestartete Exporte und
+    | Sicherungen zusammen, `reads_per_minute` jeden Abruf, der Zeilen liefert: SQL-Editor, Raster, einzelne Zeile,
+    | Kopieren, Suche über ein Schema. 0 schaltet die jeweilige Grenze ab.
+    |
+    */
+
+    'limits' => [
+        'transfers_per_hour' => (int) env('PHPDBADMIN_TRANSFERS_PER_HOUR', 20),
+        'transfers_per_day' => (int) env('PHPDBADMIN_TRANSFERS_PER_DAY', 60),
+        'reads_per_minute' => (int) env('PHPDBADMIN_READS_PER_MINUTE', 120),
     ],
 
     /*
@@ -272,6 +312,8 @@ return [
         ]))))),
         // Höchstdauer eines Werkzeugs im Hintergrund; in der Anfrage (ohne Worker) höchstens 280 Sekunden.
         'timeout_seconds' => (int) env('PHPDBADMIN_BACKUP_TIMEOUT', 3600),
+        // Obergrenze der Datei; darüber bricht die Sicherung mit Meldung ab. 0 = ohne Grenze.
+        'max_bytes' => (int) env('PHPDBADMIN_BACKUP_MAX_MB', 10240) * 1024 * 1024,
     ],
 
 ];

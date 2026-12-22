@@ -146,6 +146,9 @@ final class BackupRunner
         $file = $disk->path($path);
 
         if ($driver === DatabaseDriver::Sqlite) {
+            ['address' => $source] = $this->targets->credentials($connection);
+            // VACUUM INTO lässt sich nicht unterbrechen: vorher prüfen. Die Kopie ist höchstens so gross wie die Quelle.
+            $this->assertWithinLimit((int) filesize($source));
             $this->vacuumInto($connection, $file);
             $tool = 'SQLite VACUUM INTO';
             $server = $driver->dialect()->serverVersion($this->targets->open($connection));
@@ -250,7 +253,7 @@ final class BackupRunner
                 $tool, '--no-password', '--format='.($plain ? 'plain' : 'custom'), '--no-owner', '--no-privileges',
                 ...($plain ? ['--clean', '--if-exists'] : []),
                 '--file='.$file,
-            ], $this->postgresEnvironment($settings, $address, $database), null, $progress);
+            ], $this->postgresEnvironment($settings, $address, $database), null, $progress, $file);
 
             return;
         }
@@ -266,7 +269,7 @@ final class BackupRunner
                 ...($driver === DatabaseDriver::MySql ? ['--set-gtid-purged=OFF'] : []),
                 ...$this->sslArguments($driver, $settings->sslMode),
                 '--result-file='.$file, '--', $database,
-            ], [], null, $progress);
+            ], [], null, $progress, $file);
         } finally {
             @unlink($options);
         }
@@ -479,11 +482,12 @@ final class BackupRunner
      * @param  list<string>  $command
      * @param  array<string, string|false>  $environment
      * @param  resource|null  $input
+     * @param  string|null  $output  Datei, die das Werkzeug schreibt; wächst sie über die Grenze, endet es
      *
      * @throws TransferCancelled
      * @throws TransferFailed
      */
-    private function run(Transfer $transfer, string $name, array $command, array $environment, mixed $input, TransferProgress $progress): void
+    private function run(Transfer $transfer, string $name, array $command, array $environment, mixed $input, TransferProgress $progress, ?string $output = null): void
     {
         $limit = (int) config('phpdbadmin.backup.timeout_seconds', 3600);
         $process = new Process($command, null, $environment, $input, $transfer->in_background ? $limit : min($limit, 280));
@@ -497,15 +501,16 @@ final class BackupRunner
 
                 if (microtime(true) - $checked >= 0.5) {
                     $progress->checkCancelled();
+                    $this->assertWithinLimit($this->currentSize($output));
                     $checked = microtime(true);
                 }
 
                 usleep($input === null ? 100_000 : 1_000);
             }
-        } catch (TransferCancelled $cancelled) {
+        } catch (TransferCancelled|TransferFailed $stopped) {
             $process->stop(0);
 
-            throw $cancelled;
+            throw $stopped;
         } catch (ProcessTimedOutException) {
             throw new TransferFailed(__(':tool hat die Zeitgrenze von :seconds Sekunden überschritten und wurde beendet.', locale: 'de'), ['tool' => $name, 'seconds' => (int) $process->getTimeout()]);
         }
@@ -516,6 +521,34 @@ final class BackupRunner
                 ['tool' => $name, 'code' => (int) $process->getExitCode()],
                 mb_strimwidth(trim($process->getErrorOutput()) ?: trim($process->getOutput()), 0, 1000, '…'),
             );
+        }
+
+        // Ein schnelles Werkzeug ist fertig, bevor die Schleife oben zum ersten Mal misst.
+        $this->assertWithinLimit($this->currentSize($output));
+    }
+
+    private function currentSize(?string $file): int
+    {
+        if ($file === null) {
+            return 0;
+        }
+
+        clearstatcache(true, $file);
+
+        return is_file($file) ? (int) filesize($file) : 0;
+    }
+
+    /**
+     * Obergrenze einer Sicherung (`backup.max_bytes`).
+     *
+     * @throws TransferFailed
+     */
+    private function assertWithinLimit(int $bytes): void
+    {
+        $limit = (int) config('phpdbadmin.backup.max_bytes');
+
+        if ($limit > 0 && $bytes > $limit) {
+            throw new TransferFailed(__('Die Sicherung ist grösser als :limit MB und wurde abgebrochen. Die Grenze setzt die Person, die phpdbadmin betreibt, mit PHPDBADMIN_BACKUP_MAX_MB.', locale: 'de'), ['limit' => number_format($limit / 1048576, 0, '.', '’')]);
         }
     }
 

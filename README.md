@@ -61,8 +61,11 @@ Mit Composer geht es ebenso, sobald das Paket veröffentlicht ist: `composer cre
 | `MAIL_MAILER=smtp`, `MAIL_*`            | Anmeldecodes und Einladungen; mit `log` stehen sie in `storage/logs/laravel.log`                           |
 | `PHPDBADMIN_ALLOWED_HOSTS`              | zu welchen Datenbank-Servern phpdbadmin verbinden darf (Namen, Adressen, Netze) — schützt das interne Netz |
 | `PHPDBADMIN_SQLITE_PATHS`               | Ordner, in denen SQLite-Dateien liegen dürfen (`~/…` erlaubt)                                              |
+| `PHPDBADMIN_ALLOWED_IPS`                | Adressen und Netze, aus denen phpdbadmin erreichbar ist, z. B. `203.0.113.7,10.8.0.0/24` (leer: überall)   |
+| `PHPDBADMIN_TRUSTED_PROXIES`            | Adresse des Reverse Proxys, falls einer davorsteht — sonst steht im Protokoll nur dessen Adresse           |
+| `PHPDBADMIN_REQUIRE_PASSKEY=true`       | nur noch Passkeys; der Code per Mail reicht dann bloss, um den ersten anzulegen (braucht HTTPS)            |
 
-Weitere Grenzen (Zeit je Anweisung, Zeilen im Editor, Exporte, Rückgängig) stehen kommentiert in [`config/phpdbadmin.php`](config/phpdbadmin.php). Der Schlüssel `APP_KEY` verschlüsselt gespeicherte Passwörter der Verbindungen — **nie ändern**, sonst sind sie verloren.
+Weitere Grenzen (Zeit je Anweisung, Zeilen im Editor, Exporte und Abrufe je Konto, Rückgängig) stehen kommentiert in [`config/phpdbadmin.php`](config/phpdbadmin.php). Der Schlüssel `APP_KEY` verschlüsselt gespeicherte Passwörter der Verbindungen — **nie ändern**, sonst sind sie verloren.
 
 ### Für den Betrieb
 
@@ -89,7 +92,7 @@ composer upgrade
 
 ## Sicherheit
 
-phpdbadmin speichert keine Passwörter von Konten. Zugangsdaten der Verbindungen liegen verschlüsselt in der App-Datenbank — oder gar nicht («nur für diese Sitzung»). Empfehlung: für jede Verbindung ein Datenbankkonto mit genau den nötigen Rechten; phpdbadmin warnt bei Superuser-Konten und Dateirechten. Das Bedrohungsmodell steht in [`dokumentationen/02-feasibility/sicherheit-und-bedrohungen.md`](dokumentationen/02-feasibility/sicherheit-und-bedrohungen.md).
+phpdbadmin speichert keine Passwörter von Konten. Zugangsdaten der Verbindungen liegen verschlüsselt in der App-Datenbank — oder gar nicht («nur für diese Sitzung»). Empfehlung: für jede Verbindung ein Datenbankkonto mit genau den nötigen Rechten; phpdbadmin warnt bei Superuser-Konten und Dateirechten. Wer phpdbadmin im Internet betreibt, beschränkt es am besten auf das eigene Netz oder VPN (`PHPDBADMIN_ALLOWED_IPS`) und verlangt Passkeys. Was nach einem Vorfall zu tun ist, steht unter [Betrieb und Sicherheit](dokumentationen/05-deployment/README.md#betrieb-und-sicherheit). Das Bedrohungsmodell steht in [`dokumentationen/02-feasibility/sicherheit-und-bedrohungen.md`](dokumentationen/02-feasibility/sicherheit-und-bedrohungen.md).
 
 ## Entwicklung
 

@@ -95,7 +95,7 @@ final class Exporter
         $writer = $this->writer($transfer, $stream, $target, $connection->driver, count($objects) > 1);
 
         try {
-            $dialect->runReadOnly($target, function () use ($writer, $target, $connection, $schema, $objects, $progress, $total, &$rows, &$tables, &$views): void {
+            $dialect->runReadOnly($target, function () use ($writer, $stream, $target, $connection, $schema, $objects, $progress, $total, &$rows, &$tables, &$views): void {
                 $writer->begin();
 
                 foreach ($this->ordered($target, $schema, $objects) as $object) {
@@ -113,6 +113,7 @@ final class Exporter
                         foreach ($this->reader->rows($target, $connection->driver, $schema, $table->name, $columns, $table->primaryKey) as $row) {
                             $writer->row($row);
                             $rows++;
+                            $this->assertWithinLimits($rows, $writer instanceof XlsxWriter ? $writer->writtenBytes : (int) ftell($stream));
                             $progress->report($rows, $total > 0 ? $rows / $total : null);
                         }
                     }
@@ -132,6 +133,26 @@ final class Exporter
         return $writer instanceof XlsxWriter && $writer->truncatedCells > 0
             ? ['tables' => $tables, 'views' => $views, 'truncated_cells' => $writer->truncatedCells]
             : ['tables' => $tables, 'views' => $views];
+    }
+
+    /**
+     * Obergrenzen je Export (`transfers.max_rows`, `max_bytes`), nach jeder Zeile geprüft: Die Schätzung vorab stimmt
+     * bei InnoDB und PostgreSQL nur ungefähr und taugt nicht als Grenze.
+     *
+     * @throws TransferFailed
+     */
+    private function assertWithinLimits(int $rows, int $bytes): void
+    {
+        $maxRows = (int) config('phpdbadmin.transfers.max_rows');
+        $maxBytes = (int) config('phpdbadmin.transfers.max_bytes');
+
+        if ($maxRows > 0 && $rows > $maxRows) {
+            throw new TransferFailed(__('Der Export hat mehr als :limit Zeilen und wurde abgebrochen. Wählen Sie weniger, oder die Person, die phpdbadmin betreibt, erhöht PHPDBADMIN_TRANSFERS_MAX_ROWS.', locale: 'de'), ['limit' => number_format($maxRows, 0, '.', '’')]);
+        }
+
+        if ($maxBytes > 0 && $bytes > $maxBytes) {
+            throw new TransferFailed(__('Der Export ist grösser als :limit MB und wurde abgebrochen. Wählen Sie weniger, oder die Person, die phpdbadmin betreibt, erhöht PHPDBADMIN_TRANSFERS_MAX_MB.', locale: 'de'), ['limit' => number_format($maxBytes / 1048576, 0, '.', '’')]);
+        }
     }
 
     /**

@@ -2,7 +2,7 @@
 
 > **PDF der Phase:** [deployment.pdf](deployment.pdf) — bei jeder Änderung neu gebaut (`python3 dokumentationen/werkzeuge/pdf-bauen.py --nur 05`).
 
-**Stand 14.11.2026:** v1.5.0 veröffentlicht (Timebox 14: Aktualisieren über die Oberfläche, [TB 14](../04-evolutionary-development/timebox-14-aktualisierung.md); Web-Installer seit v1.3.0); Landingpage online unter [phpdbadmin.net](https://phpdbadmin.net); v1.0 ist installierbar (B-05, [TB 08](../04-evolutionary-development/timebox-08-sicherheit-v1.md)). Zielbild nach R-11 (lokal und selbst gehostet) und R-30:
+**Stand 22.12.2026:** v1.5.0 veröffentlicht (Timebox 14: Aktualisieren über die Oberfläche, [TB 14](../04-evolutionary-development/timebox-14-aktualisierung.md); Web-Installer seit v1.3.0); Landingpage online unter [phpdbadmin.net](https://phpdbadmin.net); v1.0 ist installierbar (B-05, [TB 08](../04-evolutionary-development/timebox-08-sicherheit-v1.md)). Zielbild nach R-11 (lokal und selbst gehostet) und R-30:
 
 | Stufe | Ort | Bemerkung |
 |---|---|---|
@@ -51,6 +51,41 @@ Ohne Konsole: Code hochladen, Dokumentenwurzel `public/`, Seite öffnen — die 
 - **Erlaubte Hosts:** Zielverbindungen nur zu `PHPDBADMIN_ALLOWED_HOSTS`; Datenbanknamen, die den DSN verändern würden, und die App-Datenbank selbst sind nie erreichbar ([Sicherheitsbericht](../04-evolutionary-development/sicherheitspruefung-n02.md)).
 - **App-Datenbank:** am besten SQLite oder ein eigener Server bzw. ein eigenes Konto mit Passwort, das niemand für Zielverbindungen kennt — `phpdbadmin:check` warnt sonst.
 - **KI-Hilfe (Q-08):** aus, bis `PHPDBADMIN_AI=true`; jedes Konto braucht dann seinen eigenen Schlüssel; gesendet werden nur Frage und Schema an `api.anthropic.com`.
+- **Zugriff nur aus eigenen Netzen:** `PHPDBADMIN_ALLOWED_IPS` (Adressen oder Netze, mit Komma getrennt) sperrt alle anderen mit 403, schon vor der Anmeldung; `/up` bleibt offen. Leer heisst von überall. Für eine Installation im Internet empfohlen, etwa auf das Netz des VPN.
+- **Reverse Proxy:** Steht einer davor, gehört seine Adresse in `PHPDBADMIN_TRUSTED_PROXIES`. Sonst sehen Protokoll, Anmeldegrenzen und `PHPDBADMIN_ALLOWED_IPS` nur den Proxy. `*` nur, wenn niemand am Proxy vorbei zur App kommt.
+- **Passkey-Pflicht:** Mit `PHPDBADMIN_REQUIRE_PASSKEY=true` öffnet ein übernommenes Postfach kein Konto mehr, das schon einen Passkey hat. Konten ohne Passkey legen beim nächsten Besuch einen an; bis dahin genügt dafür der Code per Mail. Passkey verloren: `php artisan phpdbadmin:reset-passkeys name@example.ch` (entfernt die Passkeys, beendet die Sitzungen, Eintrag im Protokoll).
+- **Grenzen je Konto:** 20 Exporte und Sicherungen je Stunde, 60 je Tag, 120 Abrufe von Zeilen je Minute; ein Export endet bei 5 Mio. Zeilen oder 2 GB, eine Sicherung bei 10 GB. Einstellbar in `config/phpdbadmin.php` bzw. mit den Variablen in `.env.example`, `0` schaltet eine Grenze ab. Wer grosse Datenbanken sichert, prüft `PHPDBADMIN_BACKUP_MAX_MB` vor der Auslieferung.
+
+### Personendaten in der App-Datenbank
+
+phpdbadmin speichert Teile dessen, was in den Zieldatenbanken steht. Die App-Datenbank und ihre Sicherungen sind deshalb so zu schützen wie die Zieldatenbanken selbst.
+
+| Wo | Was | Frist | Klartext |
+|---|---|---|---|
+| `change_snapshots` | Schlüssel, alte und neue Werte geänderter Zeilen (für «Rückgängig») | 7 Tage | nein, verschlüsselt mit `APP_KEY` |
+| `query_history` | ausgeführte Anweisungen samt eingetippten Werten; Passwörter sind maskiert | 90 Tage | ja, sonst liesse sich der Verlauf nicht durchsuchen |
+| `saved_queries` | gespeicherte Abfragen | bis zum Löschen | ja |
+| `audit_log` | wer, wann, welche Verbindung, Anweisung ohne Werte, Prüfsumme der IP-Adresse | `PHPDBADMIN_AUDIT_RETENTION_DAYS` (365) | ja, ohne Werte |
+| `storage/app/private` | fertige Exporte und Sicherungen | 24 Stunden | ja |
+| `failed_jobs` | Fehlermeldungen gescheiterter Aufträge | 30 Tage | ja |
+
+Die Fristen laufen nur mit dem Cron-Eintrag für `schedule:run`; `phpdbadmin:check` meldet, wenn er fehlt.
+
+CSV-Exporte geben Werte unverändert wieder, damit sie sich ohne Verlust einlesen lassen. Beginnt ein Wert mit `=`, `+`, `-` oder `@`, liest eine Tabellenkalkulation ihn als Formel. Zum Öffnen in Excel ist das Format XLSX richtig: Dort steht Text nie als Formel.
+
+### Nach einem Vorfall
+
+Verdacht auf ein übernommenes Konto oder einen Abfluss von Daten, in dieser Reihenfolge:
+
+1. **Zugang schliessen:** Konto unter *Verwaltung → Konten* sperren (wirkt mit der nächsten Anfrage). Bei Zweifel an der ganzen Installation den Webserver sperren, aber nichts löschen.
+2. **Spuren sichern:** App-Datenbank und `storage/logs` kopieren, bevor Fristen sie löschen. Das Protokoll gibt es auch als CSV unter *Verwaltung → Protokoll*.
+3. **Umfang feststellen:**
+   - Protokoll: Anmeldungen (`auth.login`, `auth.failed`), Exporte und Sicherungen mit Zeilen und Grösse (`transfer.export`, `transfer.backup`; Exporte erst seit der Version nach 1.5.0), Änderungen (`data.*`), geänderte Rechte. Statt der IP-Adresse steht dort eine Prüfsumme: Gleiche Prüfsumme heisst gleiche Adresse, die Adresse selbst steht im Zugriffslog des Webservers.
+   - Verlauf der Abfragen des Kontos (`query_history`, 90 Tage): zeigt, welche Tabellen gelesen wurden, und mit `row_count`, wie viele Zeilen.
+   - Tabelle `transfers`: Einzelheiten der Exporte der letzten 24 Stunden, auch gescheiterte und abgebrochene.
+   - Das Blättern im Raster steht nicht im Protokoll. Dafür braucht es das Zugriffslog des Webservers (`/c/…/o/<Tabelle>/rows`) und, falls eingeschaltet, das Log des Datenbank-Servers.
+4. **Zugangsdaten ersetzen:** die Passwörter der Datenbankkonten aller Verbindungen, die das Konto sah, danach in phpdbadmin nachtragen.
+5. **Melden:** Verantwortlich ist, wer die Datenbank betreibt. In der Schweiz ist eine Verletzung der Datensicherheit mit voraussichtlich hohem Risiko für die Betroffenen so rasch als möglich dem EDÖB zu melden (Art. 24 DSG); wer im Auftrag arbeitet, meldet sie so rasch als möglich dem Verantwortlichen.
 
 ## Release veröffentlichen
 

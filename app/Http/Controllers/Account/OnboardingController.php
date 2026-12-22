@@ -35,6 +35,7 @@ class OnboardingController extends Controller
             'isFirstUser' => $user->isAdmin() && User::query()->count() === 1,
             'hasPasskey' => $user->hasPasskeysEnabled(),
             'canRegister' => $canRegister,
+            'required' => (bool) config('phpdbadmin.login.require_passkey'),
             'continueUrl' => $continueUrl,
         ]);
     }

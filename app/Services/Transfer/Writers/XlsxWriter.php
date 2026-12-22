@@ -82,6 +82,9 @@ final class XlsxWriter implements ExportWriter
     /** Zellen, deren Text für Excel gekürzt werden musste. */
     public int $truncatedCells = 0;
 
+    /** Bytes der Blätter vor dem Packen: Der Zielstrom bleibt bis `finish()` leer. */
+    public int $writtenBytes = 0;
+
     /**
      * @param  resource  $stream  Ziel der fertigen Datei
      * @param  string  $workDirectory  Ordner für die Blätter, bis sie gepackt sind (wird danach gelöscht)
@@ -233,6 +236,8 @@ final class XlsxWriter implements ExportWriter
         if ($this->sheet === null || fwrite($this->sheet, $xml) === false) {
             throw new RuntimeException('XLSX sheet not writable');
         }
+
+        $this->writtenBytes += strlen($xml);
     }
 
     /**

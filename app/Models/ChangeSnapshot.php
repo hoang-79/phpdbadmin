@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
 
 /**
- * Eine geänderte Zeile mit Vorher- und Nachher-Werten (D-09). Nach der Frist (Vorgabe 7 Tage) weg.
+ * Eine geänderte Zeile mit Vorher- und Nachher-Werten (D-09). Nach der Frist (Vorgabe 7 Tage) weg. Schlüssel und Werte
+ * stammen aus Zieldatenbanken und liegen deshalb verschlüsselt (APP_KEY).
  *
  * @property int $id
  * @property int $audit_log_id
@@ -40,9 +41,9 @@ class ChangeSnapshot extends Model
     protected function casts(): array
     {
         return [
-            'key' => 'array',
-            'before' => 'array',
-            'after' => 'array',
+            'key' => 'encrypted:array',
+            'before' => 'encrypted:array',
+            'after' => 'encrypted:array',
             'expires_at' => 'immutable_datetime',
             'undone_at' => 'immutable_datetime',
         ];

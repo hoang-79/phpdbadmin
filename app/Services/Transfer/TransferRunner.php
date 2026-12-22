@@ -221,6 +221,16 @@ final class TransferRunner
             'finished_at' => now(),
         ])->save();
 
+        // Der Auftrag selbst verschwindet nach 24 Stunden samt Datei; wer was exportiert hat, muss länger nachweisbar sein.
+        if ($transfer->kind === TransferKind::Export) {
+            $this->audit->record('transfer.export', $transfer->user, $transfer->target, [
+                'format' => $transfer->format->value,
+                'rows' => $transfer->rows,
+                'size' => $transfer->file_size,
+                'transfer' => $transfer->id,
+            ], connection: $transfer->databaseConnection, affectedRows: $transfer->rows);
+        }
+
         if ($isImport && ! $transfer->dry_run && ! $abandoned) {
             $this->audit->record('data.import', $transfer->user, $transfer->target, [
                 'connection' => $transfer->connection_id,
