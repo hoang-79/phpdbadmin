@@ -110,6 +110,12 @@ class TransferControllerTest extends TestCase
         $this->assertSame('kunden-'.now('Europe/Zurich')->format('Y-m-d').'.csv', $transfer->file_name);
         $this->assertNotSame(now('UTC')->format('Y-m-d'), now('Europe/Zurich')->format('Y-m-d'));
 
+        // Bleibt im Protokoll, wenn Auftrag und Datei nach 24 Stunden weg sind.
+        $entry = AuditEntry::query()->where('action', 'transfer.export')->sole();
+        $this->assertSame([$this->user->id, $connection->id, $transfer->target, $transfer->rows], [$entry->user_id, $entry->connection_id, $entry->target, $entry->affected_rows]);
+        $this->assertSame(['csv', $transfer->rows, $transfer->file_size], [$entry->context['format'] ?? null, $entry->context['rows'] ?? null, $entry->context['size'] ?? null]);
+        $this->assertGreaterThan(0, $entry->affected_rows);
+
         $download = $this->get(route('workspace.transfers.download', [$connection, $transfer->id]))->assertOk();
         $this->assertStringContainsString('kunden-'.now('Europe/Zurich')->format('Y-m-d').'.csv', (string) $download->headers->get('content-disposition'));
         $this->assertStringStartsWith("id,name,notiz,betrag,wert,aktiv,erstellt,meta\r\n1,Jürg Müller,,", $download->streamedContent());

@@ -1858,5 +1858,6 @@
     "Legen Sie zuerst einen Passkey an.": "Create a passkey first.",
     "Dieses Konto meldet sich nur mit seinem Passkey an. Ist er verloren, setzt ihn die Person zurück, die phpdbadmin betreibt.": "This account signs in with its passkey only. If it is lost, whoever runs phpdbadmin can reset it.",
     "Dieser Browser unterstützt keine Passkeys, und phpdbadmin verlangt hier einen. Melden Sie sich in einem anderen Browser mit einem Code an :email an.": "This browser does not support passkeys, and phpdbadmin requires one here. Sign in with a code sent to :email in another browser.",
-    "Passkeys zurückgesetzt": "Passkeys reset"
+    "Passkeys zurückgesetzt": "Passkeys reset",
+    "Daten exportiert": "Data exported"
 }

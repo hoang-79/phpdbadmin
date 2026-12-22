@@ -139,6 +139,7 @@ final class AuditPresenter
             'data.replace' => __('Suchen und Ersetzen'),
             'data.restore' => __('Sicherung wiederhergestellt'),
             'transfer.backup' => __('Sicherung erstellt'),
+            'transfer.export' => __('Daten exportiert'),
             'app.updated' => __('phpdbadmin aktualisiert'),
             'app.update_failed' => __('Aktualisierung gescheitert'),
             default => $this->categoryLabel($action) ?? $action,
