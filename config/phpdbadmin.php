@@ -31,6 +31,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Zugriff nur aus bestimmten Netzen
+    |--------------------------------------------------------------------------
+    |
+    | IP-Adressen oder Netze (CIDR), aus denen phpdbadmin erreichbar ist, mit Komma getrennt; leer: von überall. Alle
+    | anderen bekommen 403, schon vor der Anmeldung. `/up` bleibt für die Überwachung offen. Hinter einem Proxy braucht
+    | es dazu PHPDBADMIN_TRUSTED_PROXIES.
+    |
+    */
+
+    'access' => [
+        'allowed_ips' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('PHPDBADMIN_ALLOWED_IPS', ''))))),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Anmeldung (ADR-008)
     |--------------------------------------------------------------------------
     |
