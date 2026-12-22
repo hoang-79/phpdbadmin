@@ -1,6 +1,6 @@
 ## Signing in {#anmelden}
 
-phpdbadmin has no passwords for accounts. You sign in with a **passkey** (fingerprint, face or device PIN) or with a **code by email** that is valid for 10 minutes. Type the code digit by digit or paste it in one go — as soon as all six digits are in, phpdbadmin signs you in. Manage your passkeys under _Account → Security_.
+phpdbadmin has no passwords for accounts. You sign in with a **passkey** (fingerprint, face or device PIN) or with a **code by email** that is valid for 10 minutes. Type the code digit by digit or paste it in one go — as soon as all six digits are in, phpdbadmin signs you in. Manage your passkeys under _Account → Security_. Your installation may require a passkey: you then create it the first time you sign in, and the code by email is no longer enough after that.
 
 New accounts are created only by **invitation** from an administrator.
 
@@ -68,7 +68,7 @@ _Laravel migration_ on the Structure page creates a migration file for a Laravel
 
 ## Export and import {#export-import}
 
-From the _Database_ menu of a database, under _More actions_ of a table, from the connection menu or with _Export_ in a table's header: **CSV**, **JSON** or **SQL**. Large exports run in the background; the file is ready to download for 24 hours.
+From the _Database_ menu of a database, under _More actions_ of a table, from the connection menu or with _Export_ in a table's header: **CSV**, **JSON** or **SQL**. Large exports run in the background; the file is ready to download for 24 hours. The number of exports and backups an account can start per hour and day is limited; every export appears in the log.
 
 When **importing** a CSV file you map the columns and do a **dry run** first — it lists failing rows with their line number and writes nothing. An SQL file is executed statement by statement.
 
