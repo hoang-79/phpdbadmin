@@ -1,6 +1,6 @@
 # Timebox 03 — SQL-Editor und Befehlspalette → Alpha
 
-**Stand:** 29.10.2026 · ✅ abgeschlossen — auf meinen Auftrag «mache alle TB durch» ohne Rückfragen gebaut. Q-07 (gefährliche Anweisungen, eigentlich TB 04) ist mitgekommen, weil der Editor es braucht.
+**Stand:** 29.10.2026 · ✅ abgeschlossen — auf meinen Auftrag «alle TB durchgehen» ohne Rückfragen gebaut. Q-07 (gefährliche Anweisungen, eigentlich TB 04) ist mitgekommen, weil der Editor es braucht.
 
 ## Ziel
 

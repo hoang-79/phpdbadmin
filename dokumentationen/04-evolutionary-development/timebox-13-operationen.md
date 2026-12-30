@@ -1,6 +1,6 @@
 # Timebox 13 — Operationen für Datenbank und Tabelle
 
-**Stand:** 13.11.2026 · ✅ gebaut — mein Wunsch: «ich vermisse etliche datenbank funktionen. Wie zum beispiel, db dump, dbbackup, db optimierung oder repair. im phpmyadmin hat es auch für tabellen analyise, optomierung etc. bitte analysiere was sonst noch an funktionen fehlen, und integriere es.»
+**Stand:** 13.11.2026 · ✅ gebaut — mein Wunsch: Es fehlen etliche Datenbankfunktionen, zum Beispiel Dump, Backup, Optimierung und Reparatur. phpMyAdmin kann auch Tabellen analysieren und optimieren. Was sonst noch fehlt, ist zu ermitteln und einzubauen.
 
 ## Ziel
 

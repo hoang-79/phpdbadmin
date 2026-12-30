@@ -1,6 +1,6 @@
 # Timebox 04 — Bearbeiten mit Vorschau und Rückgängig
 
-**Stand:** 29.10.2026 · ✅ abgeschlossen — auf meinen Auftrag «mache alle TB durch» ohne Rückfragen gebaut. Q-07 (gefährliche Anweisungen) ist schon mit TB 03 gekommen.
+**Stand:** 29.10.2026 · ✅ abgeschlossen — auf meinen Auftrag «alle TB durchgehen» ohne Rückfragen gebaut. Q-07 (gefährliche Anweisungen) ist schon mit TB 03 gekommen.
 
 ## Ziel
 

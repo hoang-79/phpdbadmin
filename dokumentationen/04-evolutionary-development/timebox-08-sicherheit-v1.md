@@ -1,6 +1,6 @@
 # Timebox 08 — Sicherheit, Barrierefreiheit, Mobil, Hilfe, Installation → v1.0
 
-**Stand:** 29.10.2026 · ✅ abgeschlossen bis auf den axe-Lauf (siehe O-08) — auf meinen Auftrag «mache alle TB durch» ohne Rückfragen.
+**Stand:** 29.10.2026 · ✅ abgeschlossen bis auf den axe-Lauf (siehe O-08) — auf meinen Auftrag «alle TB durchgehen» ohne Rückfragen.
 
 ## Ziel
 

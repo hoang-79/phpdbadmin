@@ -1,6 +1,6 @@
 # Timebox 01 — Katalog und Navigator
 
-**Stand:** 29.10.2026 · ✅ abgeschlossen bis auf V-06 (Favoriten, «zuletzt geöffnet»), das mit TB 07 im selben Zweig gebaut wird, weil beides an `connection_user` hängt. Gestartet auf mein «nächste TB»; ab dem Abend auf meinen Auftrag «mache alle TB durch» ohne Rückfragen weitergeführt.
+**Stand:** 29.10.2026 · ✅ abgeschlossen bis auf V-06 (Favoriten, «zuletzt geöffnet»), das mit TB 07 im selben Zweig gebaut wird, weil beides an `connection_user` hängt. Gestartet auf mein «nächste TB»; ab dem Abend auf meinen Auftrag «alle TB durchgehen» ohne Rückfragen weitergeführt.
 
 ## Ziel
 
