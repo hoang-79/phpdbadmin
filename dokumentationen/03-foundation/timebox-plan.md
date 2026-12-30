@@ -26,7 +26,7 @@
 
 ## 2. TB 00 in Scheiben
 
-> **Abgeschlossen am 28.10.2026** — [Protokoll](../04-evolutionary-development/timebox-00-fundament.md). Ergänzt auf Hoangs Wunsch um die Ersteinrichtung (Link aus `phpdbadmin:install`) und das Passkey-Onboarding nach der ersten Anmeldung.
+> **Abgeschlossen am 28.10.2026** — [Protokoll](../04-evolutionary-development/timebox-00-fundament.md). Ergänzt auf meinen Wunsch um die Ersteinrichtung (Link aus `phpdbadmin:install`) und das Passkey-Onboarding nach der ersten Anmeldung.
 
 | # | Scheibe | Inhalt | Anforderungen |
 |---|---|---|---|
@@ -40,14 +40,14 @@
 
 | Meilenstein | nach | Abnahme |
 |---|---|---|
-| **Alpha** | TB 03 | Hoang nutzt phpdbadmin eine Woche zum Nachsehen statt phpMyAdmin/TablePlus; Vertragstests auf vier Treibern grün; Navigator mit 1'000 Tabellen und Raster mit 1 Mio. Zeilen im Browser flüssig |
+| **Alpha** | TB 03 | Ich nutze phpdbadmin eine Woche zum Nachsehen statt phpMyAdmin/TablePlus; Vertragstests auf vier Treibern grün; Navigator mit 1'000 Tabellen und Raster mit 1 Mio. Zeilen im Browser flüssig |
 | **v1.0** | TB 08 | Kernabläufe (Bearbeiten, Struktur, Export, Import) auf vier Treibern getestet, inklusive Elterntabelle mit Kindern; White-Box-Sicherheitsprüfung nach OWASP ohne hohen Befund; axe ohne Befund in den Kernbildschirmen; Installation in einem leeren Ordner unter 15 Minuten |
 | **v1.1** | TB 10 | Server-Verwaltung auf drei Server-Treibern getestet; Sicherung und Wiederherstellung mit den Server-Werkzeugen |
 | **v1.2** | TB 12 | Schemavergleich und Migration gegenseitig zwischen zwei Treibern; KI-Hilfe nur mit Schema (Test mit Attrappe) |
 
 ## 4. Reihenfolge und Abhängigkeiten
 
-> **Umsetzung ab 28.10.2026 abends** (Hoangs Auftrag «mache alle TB durch»): Timeboxes ohne gegenseitige Abhängigkeit laufen parallel in eigenen Arbeitskopien mit eigener Testdatenbank (`PHPDBADMIN_TEST_DATABASE`) — Server-Verwaltung (TB 09), Export und Import (TB 06), Konten, Rechte und Protokoll (TB 07, mit V-06) — und werden nach Prüfung zusammengeführt; der Hauptstrang folgt der Reihenfolge TB 01 → 02 → 03 → 04 → 05 → 08. Stand je Timebox im [README der Phase 04](../04-evolutionary-development/README.md).
+> **Umsetzung ab 28.10.2026 abends** (mein Auftrag «alle TB durchgehen»): Timeboxes ohne gegenseitige Abhängigkeit laufen parallel in eigenen Arbeitskopien mit eigener Testdatenbank (`PHPDBADMIN_TEST_DATABASE`) — Server-Verwaltung (TB 09), Export und Import (TB 06), Konten, Rechte und Protokoll (TB 07, mit V-06) — und werden nach Prüfung zusammengeführt; der Hauptstrang folgt der Reihenfolge TB 01 → 02 → 03 → 04 → 05 → 08. Stand je Timebox im [README der Phase 04](../04-evolutionary-development/README.md).
 
 TB 00 trägt alles. TB 02 (Raster) und TB 03 (Editor) hängen beide nur an TB 01 und können in beliebiger Reihenfolge folgen; Bearbeiten (TB 04) braucht beide, weil die Vorschau im Editor geöffnet werden kann. Rechte und Protokoll (TB 07) kommen nach dem Bearbeiten, weil erst dann schreibende Aktionen protokolliert werden. Die Sicherheitsprüfung (TB 08) steht vor v1.0, nicht danach. phpdbadmin läuft neben Basalto (R-03): eine Timebox wird angefangen und fertig gemacht, nicht unterbrochen.
 

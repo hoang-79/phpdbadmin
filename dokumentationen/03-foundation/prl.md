@@ -169,7 +169,7 @@
 
 | Nr. | Anforderung | CR | Plan | Grösse | Feasibility / Rückfall | Abnahme (Kurzform, vollständig im CR) |
 |---|---|---|---|---|---|---|
-| V-07 | Herd-Dienste und .env der Herd-Sites als Vorschläge erkennen | Could | Could | M | — | Durchlauf auf Hoangs Mac |
+| V-07 | Herd-Dienste und .env der Herd-Sites als Vorschläge erkennen | Could | Could | M | — | Durchlauf auf meinem Mac |
 | V-08 | SSH-Tunnel | Could | Could | L | — | Test gegen einen lokalen SSH-Dienst |
 | S-08 | Schemavergleich zweier Datenbanken mit Änderungsskript | Could | Could | L | — | Test mit zwei Ständen |
 | S-09 | Laravel-Migration aus einer bestehenden Tabelle erzeugen | Could | Could | M | — | Test: Migration erzeugt dieselbe Tabelle auf einem anderen Treiber |

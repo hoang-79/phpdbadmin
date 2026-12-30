@@ -1,6 +1,6 @@
 # Timebox 03 — SQL-Editor und Befehlspalette → Alpha
 
-**Stand:** 29.10.2026 · ✅ abgeschlossen — auf Hoangs Auftrag «mache alle TB durch» ohne Rückfragen gebaut. Q-07 (gefährliche Anweisungen, eigentlich TB 04) ist mitgekommen, weil der Editor es braucht.
+**Stand:** 29.10.2026 · ✅ abgeschlossen — auf meinen Auftrag «alle TB durchgehen» ohne Rückfragen gebaut. Q-07 (gefährliche Anweisungen, eigentlich TB 04) ist mitgekommen, weil der Editor es braucht.
 
 ## Ziel
 
@@ -39,7 +39,7 @@ SQL schreiben und ausführen wie in einem Desktop-Werkzeug — mit Grenzen, die 
 | Q-09 | Abfrage über der Grenze beendet, Oberfläche meldet es | SQLite-Arbeitsprozess mit Zeitgrenze 1 s und mit Abbruch-Merker |
 | O-02 | Test der Suchquelle; Durchlauf nur mit Tastatur | `PaletteControllerTest` (nur sichtbare Verbindungen, keine Geheimnisse); im Browser ⌘K, Tippen, Auswahl |
 
-Alpha-Kriterium «Hoang nutzt phpdbadmin eine Woche zum Nachsehen»: **offen (Hoang)**.
+Alpha-Kriterium «ich nutze phpdbadmin eine Woche zum Nachsehen»: **offen (ich)**.
 
 ## Abweichungen von den Wireframes
 

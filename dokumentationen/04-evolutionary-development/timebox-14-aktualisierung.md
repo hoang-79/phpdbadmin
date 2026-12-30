@@ -1,6 +1,6 @@
 # Timebox 14 — Aktualisieren über die Oberfläche
 
-**Stand:** 14.11.2026 · ✅ gebaut, veröffentlicht mit v1.5.0 — Wunsch von Hoang: «für die aktualisierung, möchte ich, dass es über die web-oberfläche updaten kann. wenn ein neuer update verfügbar ist, dann kann man über den button die app updaten.»
+**Stand:** 14.11.2026 · ✅ gebaut, veröffentlicht mit v1.5.0 — mein Wunsch: «für die aktualisierung, möchte ich, dass es über die web-oberfläche updaten kann. wenn ein neuer update verfügbar ist, dann kann man über den button die app updaten.»
 
 ## Ziel
 
@@ -57,5 +57,5 @@ Rechtstexte geprüft: erst beim Release — FAQ «Verlassen meine Daten den Serv
 ## Gelernt
 
 - **Produktion sperrt `migrate:rollback`.** `DB::prohibitDestructiveCommands(app()->isProduction())` im AppServiceProvider sperrt den Befehl still (Rückgabe «Fehler», keine Ausnahme) — die Tests liefen in `testing` und waren grün, erst der Durchlauf mit dem echten Archiv zeigte die stehengebliebene Migration. Zurückgerollt wird jetzt über den Migrator; der Test setzt die Sperre wie in Produktion.
-- **`set_time_limit()` auf der Konsole schafft eine Grenze, wo keine war.** Der erste Lauf der Prüfkette brach nach 300 Sekunden ab: Mein `set_time_limit(600)` im Testprozess machte `max_execution_time` > 0, und `TransferRunner` setzte danach 300. Jetzt wie dort: nur verlängern, wo es eine Grenze gibt.
+- **`set_time_limit()` auf der Konsole schafft eine Grenze, wo keine war.** Der erste Lauf der Prüfkette brach nach 300 Sekunden ab: Ein `set_time_limit(600)` im Testprozess machte `max_execution_time` > 0, und `TransferRunner` setzte danach 300. Jetzt wie dort: nur verlängern, wo es eine Grenze gibt.
 - **Laravels Testclient schickt Cookies bei JSON-Anfragen nur mit `withCredentials()`** — der Durchlass durch den Wartungsmodus schien im Test ungültig, war es aber nicht.

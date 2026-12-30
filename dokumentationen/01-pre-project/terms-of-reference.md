@@ -2,14 +2,14 @@
 
 | Feld | Wert |
 |---|---|
-| Status | ✅ **v1.0 verabschiedet 28.10.2026** (Hoang: «Ja, Foundation») — nach CR-001 Fassung 3 (Weiterführen) und Feasibility v1.0 (6 bestanden, 4 bedingt) |
+| Status | ✅ **v1.0 verabschiedet 28.10.2026** (meine Vorgabe: «Ja, Foundation») — nach CR-001 Fassung 3 (Weiterführen) und Feasibility v1.0 (6 bestanden, 4 bedingt) |
 | Eingang | [CR-001](../00-change_request/CR-001-phpdbadmin.md) Fassung 3 (Weiterführen 28.10.2026), [Feasibility](../02-feasibility/feasibility.md) v1.0, [Ausgangslage und Rückfragen](ausgangslage-und-rueckfragen.md), [Ideen-Backlog](ideen-backlog.md) |
 | Ausgang | [Foundation](../03-foundation/README.md): Gestaltung, PRL, Solution-Architektur, Datenmodell, Timebox-Plan, ADR-001 bis ADR-010 |
 | Träger | Nguyen Development, Einzelfirma von Hoang Nguyen, Zürich (entschieden 28.10.2026, R-01) |
 
 ## 1. Projektziel
 
-Nguyen Development baut **phpdbadmin**, ein Werkzeug im Browser, mit dem man **MariaDB, MySQL, PostgreSQL und SQLite mit derselben Bedienung** ansieht, bearbeitet, strukturiert und austauscht — geführt (Vorschau, Sammeln, Rückgängig), sicher (Konten ohne Passwort, Rechte, Schreibschutz, Protokoll) und schnell, auf Laravel 13, lokal in Herd und selbst gehostet auf jedem PHP-Server. v1.0 ersetzt phpMyAdmin und phpPgAdmin im Alltag von Hoang.
+Nguyen Development baut **phpdbadmin**, ein Werkzeug im Browser, mit dem man **MariaDB, MySQL, PostgreSQL und SQLite mit derselben Bedienung** ansieht, bearbeitet, strukturiert und austauscht — geführt (Vorschau, Sammeln, Rückgängig), sicher (Konten ohne Passwort, Rechte, Schreibschutz, Protokoll) und schnell, auf Laravel 13, lokal in Herd und selbst gehostet auf jedem PHP-Server. v1.0 ersetzt phpMyAdmin und phpPgAdmin in meinem Alltag.
 
 ## 2. Hintergrund
 
@@ -28,11 +28,11 @@ Eine Installation mit ihren Personen (Entwickler, Administrator, Mitarbeitende, 
 | Träger | Nguyen Development (R-01) |
 | Business Sponsor, Visionary, Projektleitung, Technical Coordinator | Hoang Nguyen in Personalunion (R-02) |
 | Team | Hoang Nguyen + Claude Code (Pair); Rückfragen interaktiv mit Empfehlung zuerst, Defaults ohne Rückfrage |
-| Business Ambassador | Hoang als erster Nutzer; Gegenleser ab Alpha gesucht |
+| Business Ambassador | ich als erster Nutzer; Gegenleser ab Alpha gesucht |
 | Vorrang | Basalto bis zur Beta vor phpdbadmin; phpdbadmin in kleinen Timeboxes daneben (entschieden, R-03) |
 | Zeitmodell | Stufen statt Termine; rund 42–53 PT bis v1.2 (nach Feasibility) |
 | Technischer Rahmen | Laravel 13.39 (PHP 8.5), Inertia v3, Vue 3, TypeScript, Tailwind 4, Wayfinder, Fortify nur für Passkeys; App-Datenbank SQLite; CodeMirror 6 und TanStack Virtual (probeweise installiert, ADR-005/006); Herd lokal mit MySQL 8.4, MariaDB 10.11, PostgreSQL 18 |
-| Starter-Kit | Passwort, Dashboard und Profil werden entfernt (Vorgabe Hoang 28.10.2026) |
+| Starter-Kit | Passwort, Dashboard und Profil werden entfernt (meine Vorgabe 28.10.2026) |
 | Betriebsmodell | lokal und selbst gehostet, kein SaaS (entschieden, R-11) |
 | Lizenz | Open Source unter MIT (entschieden, R-40); Abhängigkeiten MIT-verträglich |
 | Name | phpdbadmin, endgültig (entschieden, R-04); Markenrecherche vor dem ersten öffentlichen Auftritt (F-10) |
@@ -71,7 +71,7 @@ Der Must-Anteil bis v1.0 liegt nach CR-001 Fassung 4 bei 67 % (63 Anforderungen,
 
 | Meilenstein | Ergebnis | Abnahme |
 |---|---|---|
-| **Alpha** (nach Stufe 1) | lesend im eigenen Alltag auf allen vier Datenbanken | Hoang nutzt es eine Woche statt phpMyAdmin/TablePlus zum Nachsehen; Tests auf vier Treibern grün |
+| **Alpha** (nach Stufe 1) | lesend im eigenen Alltag auf allen vier Datenbanken | Ich nutze es eine Woche statt phpMyAdmin/TablePlus zum Nachsehen; Tests auf vier Treibern grün |
 | **v1.0** (nach Stufe 2) | ersetzt phpMyAdmin und phpPgAdmin | Kernabläufe auf vier Treibern getestet; White-Box-Sicherheitsprüfung ohne hohen Befund; WCAG 2.2 AA in den Kernbildschirmen |
 | **v1.1** (nach Stufe 3) | Server-Verwaltung vollständig | Benutzer und Rechte auf drei Server-Treibern getestet |
 | **v1.2** (nach Stufe 4) | Team und Laravel | Schemavergleich und Migration auf zwei Treibern gegenseitig |
@@ -80,7 +80,7 @@ Rückfallposition: nach Stufe 2 ist das Werkzeug vollständig nutzbar; Verwalten
 
 ## 8. Erfolgskriterien
 
-Hoang ersetzt phpMyAdmin, phpPgAdmin und den Desktop-Client im Alltag ab v1.0 · häufige Aufgaben in höchstens drei Klicks oder zwei Tastenkürzeln · dieselben Abläufe automatisch auf vier Datenbanken getestet · erste Seite einer Tabelle mit einer Million Zeilen lokal unter einer Sekunde · Sicherheitsprüfung ohne hohen Befund · WCAG 2.2 AA in den Kernbildschirmen.
+Ich ersetze phpMyAdmin, phpPgAdmin und den Desktop-Client im Alltag ab v1.0 · häufige Aufgaben in höchstens drei Klicks oder zwei Tastenkürzeln · dieselben Abläufe automatisch auf vier Datenbanken getestet · erste Seite einer Tabelle mit einer Million Zeilen lokal unter einer Sekunde · Sicherheitsprüfung ohne hohen Befund · WCAG 2.2 AA in den Kernbildschirmen.
 
 ## 9. Risiken
 
@@ -91,9 +91,9 @@ Aus [CR-001 § 10](../00-change_request/CR-001-phpdbadmin.md#10-risiken-auf-ober
 | Reihe | Wo | Stand |
 |---|---|---|
 | R-01 bis R-42 | [Rückfragen-Katalog](ausgangslage-und-rueckfragen.md) | erste Runde 28.10.2026: R-01, R-03, R-04, R-11, R-40 entschieden, übrige mit Annahme |
-| Starter-Kit ohne Passwort, Dashboard, Profil | Hoang 28.10.2026 | entschieden |
-| CR-001 Weiterführen | Hoang 28.10.2026 («Feasibility starten») | entschieden |
-| Feasibility F-1 bis F-10, Pakete CodeMirror und TanStack probeweise, MySQL 8.4 in Herd | [Feasibility](../02-feasibility/feasibility.md), Freigaben Hoang 28.10.2026 | abgeschlossen 28.10.2026 |
+| Starter-Kit ohne Passwort, Dashboard, Profil | meine Vorgabe vom 28.10.2026 | entschieden |
+| CR-001 Weiterführen | meine Vorgabe vom 28.10.2026 («Feasibility starten») | entschieden |
+| Feasibility F-1 bis F-10, Pakete CodeMirror und TanStack probeweise, MySQL 8.4 in Herd | [Feasibility](../02-feasibility/feasibility.md), meine Freigaben 28.10.2026 | abgeschlossen 28.10.2026 |
 
 **Vorbedingungen vor Stufe 0:** Entscheid «Weiterführen» auf CR-001 ✓ · Feasibility mit F-1 bis F-10 ✓ · MySQL in Herd ✓ · Terms of Reference verabschiedet ✓ · Foundation (Gestaltung, PRL, Architektur, Datenmodell, Timebox-Plan, ADRs). **Vor dem ersten öffentlichen Auftritt:** Auflagen aus [Name und Marke](../02-feasibility/name-und-marke.md): Domains (`.ch`, nach Wahl `.org`, `.net`, `.io`, `.dev`) gesichert, Repo `hoang-79/phpdbadmin` (Organisation `phpdbadmin` ist belegt), Hinweis «nicht verbunden mit phpMyAdmin» · Lizenzdatei MIT im Repo · Nebenbeschäftigung gemeldet (R-05).
 
@@ -101,9 +101,9 @@ Aus [CR-001 § 10](../00-change_request/CR-001-phpdbadmin.md#10-risiken-auf-ober
 
 | Prinzip | Wie eingelöst |
 |---|---|
-| Geschäftsnutzen zuerst | Alpha und v1.0 lösen Hoangs eigenes Problem zuerst; jede Stufe ist für sich nutzbar |
+| Geschäftsnutzen zuerst | Alpha und v1.0 lösen zuerst mein eigenes Problem; jede Stufe ist für sich nutzbar |
 | Rechtzeitig liefern | Stufen statt Termine; Alpha früh als nutzbarer Zwischenstand; Rückfallposition nach Stufe 2 |
-| Zusammenarbeiten | Hoang + Claude im Pair; Rückfragen interaktiv mit Empfehlung; Gegenleser ab Alpha |
+| Zusammenarbeiten | ein Entwickler, Claude Code als Werkzeug; offene Punkte mit Empfehlung; Gegenleser ab Alpha |
 | Qualität nie opfern | Tests gegen vier Datenbanken, Vertragstests der Dialekt-Schicht, Sicherheitsprüfung, WCAG, Kontraste gerechnet |
 | Inkrementell auf festem Fundament bauen | Feasibility-Proben auf allen vier Treibern, Stufe 0 Fundament vor jeder Funktion |
 | Iterativ entwickeln | Timeboxes mit Bedienkonzept vorher, Durchlauf und Abnahme nachher, Protokoll je Timebox |

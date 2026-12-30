@@ -7,7 +7,7 @@
 | Antragsteller | Hoang Nguyen |
 | Datum | 28.10.2026 |
 | Fassung | 8 |
-| Status | ✅ **Weiterführen** entschieden 28.10.2026 (Hoang: «Feasibility starten») · Feasibility abgeschlossen 28.10.2026: 6 bestanden, 4 bedingt — Auflagen als V-10, Q-09, E-06 und geänderte Abnahmen eingearbeitet |
+| Status | ✅ **Weiterführen** entschieden 28.10.2026 (meine Vorgabe: «Feasibility starten») · Feasibility abgeschlossen 28.10.2026: 6 bestanden, 4 bedingt — Auflagen als V-10, Q-09, E-06 und geänderte Abnahmen eingearbeitet |
 | Grundlagen | [Ideensammlung](ideensammlung.md) · [Marktbild](marktbild.md) · [Funktionsraster](funktionsraster.md) · [Ausgangslage und Rückfragen](../01-pre-project/ausgangslage-und-rueckfragen.md) · [Ideen-Backlog](../01-pre-project/ideen-backlog.md) |
 | Folgt | [Terms of Reference](../01-pre-project/terms-of-reference.md) (Entwurf v0.1) → Feasibility |
 
@@ -15,20 +15,20 @@
 
 | Fassung | Datum | Änderung |
 |---|---|---|
-| 1 | 28.10.2026 | Erste Fassung aus Hoangs Auftrag, Recherche und Funktionsraster; Anforderungen A, V, O, D, S, Q, E, W, B, N mit Abnahme |
+| 1 | 28.10.2026 | Erste Fassung aus meinem Auftrag, Recherche und Funktionsraster; Anforderungen A, V, O, D, S, Q, E, W, B, N mit Abnahme |
 | 2 | 28.10.2026 | Interaktive Rückfragen: R-01 und R-40 (Nguyen Development, MIT), R-11 (lokal und selbst gehostet), R-03 (neben Basalto), R-04 (Name phpdbadmin endgültig) — § 6, § 10, § 11, § 14 nachgeführt |
 | 3 | 28.10.2026 | Entscheid Weiterführen; Ergebnisse der [Feasibility](../02-feasibility/feasibility.md): neu V-10, Q-09, E-06; Abnahmen von V-02, V-04, O-01, D-04, S-02, S-03, Q-02, Q-03, E-01, B-04, N-02, N-03 geschärft; Schätzung 42–53 PT |
-| 4 | 28.10.2026 | Review der Foundation (Hoang): neu **V-11** Schreibschutz auf Zeit aufheben; D-04 zählt die Folgen über `ON DELETE CASCADE` in der Vorschau (aus den Wireframes) |
-| 5 | 28.10.2026 | TB 00, Wunsch Hoang: **A-06** — erstes Konto auch im Browser, abgesichert über einen Einrichtungsschlüssel als Datei auf dem Server (wer kein Terminal hat, kommt über Dateimanager oder FTP an die Datei), danach Passkey-Onboarding |
-| 6 | 13.11.2026 | Wunsch Hoang («ich vermisse etliche Datenbankfunktionen … db dump, backup, optimierung, repair»): Feinabgleich mit phpMyAdmin im [Funktionsraster § 10](funktionsraster.md#10-feinabgleich-operationen-für-datenbank-und-tabelle-13112026); neu **O-10** (Export, Import, Sicherung und Wartung aus den Menüs von Datenbank und Tabelle), **W-06** (Reparieren, Prüfsumme, Indizes neu aufbauen), **S-10** (Tabellenoptionen), **S-11** (Tabelle in eine andere Datenbank kopieren oder verschieben), **S-12** (Zeichensatz einer Datenbank) |
-| 7 | 13.11.2026 | Wunsch Hoang («für die Aktualisierung möchte ich, dass es über die Web-Oberfläche updaten kann»): neu **B-09** — Aktualisieren über die Oberfläche für Installationen aus dem Release-Archiv (Web-Installer oder hochgeladen), mit Signaturprüfung, Wartungsmodus und Rückkehr zur bisherigen Version, wenn ein Schritt scheitert |
-| 8 | 18.11.2026 | Wunsch Hoang («ähnliche Datenbanken zusammenfassen, damit nicht so viel angezeigt wird — quasi als Baum, in phpMyAdmin geht das auch»): **O-01** ergänzt — Datenbanken bzw. Schemas mit gemeinsamem Namensanfang bis zum ersten `_` als Gruppe im Navigator, wie phpMyAdmin (`NavigationTreeEnableGrouping`); keine neue Anforderung |
+| 4 | 28.10.2026 | Review der Foundation (ich): neu **V-11** Schreibschutz auf Zeit aufheben; D-04 zählt die Folgen über `ON DELETE CASCADE` in der Vorschau (aus den Wireframes) |
+| 5 | 28.10.2026 | TB 00, mein Wunsch: **A-06** — erstes Konto auch im Browser, abgesichert über einen Einrichtungsschlüssel als Datei auf dem Server (wer kein Terminal hat, kommt über Dateimanager oder FTP an die Datei), danach Passkey-Onboarding |
+| 6 | 13.11.2026 | Mein Wunsch («ich vermisse etliche Datenbankfunktionen … db dump, backup, optimierung, repair»): Feinabgleich mit phpMyAdmin im [Funktionsraster § 10](funktionsraster.md#10-feinabgleich-operationen-für-datenbank-und-tabelle-13112026); neu **O-10** (Export, Import, Sicherung und Wartung aus den Menüs von Datenbank und Tabelle), **W-06** (Reparieren, Prüfsumme, Indizes neu aufbauen), **S-10** (Tabellenoptionen), **S-11** (Tabelle in eine andere Datenbank kopieren oder verschieben), **S-12** (Zeichensatz einer Datenbank) |
+| 7 | 13.11.2026 | Mein Wunsch («für die Aktualisierung möchte ich, dass es über die Web-Oberfläche updaten kann»): neu **B-09** — Aktualisieren über die Oberfläche für Installationen aus dem Release-Archiv (Web-Installer oder hochgeladen), mit Signaturprüfung, Wartungsmodus und Rückkehr zur bisherigen Version, wenn ein Schritt scheitert |
+| 8 | 18.11.2026 | Mein Wunsch («ähnliche Datenbanken zusammenfassen, damit nicht so viel angezeigt wird — quasi als Baum, in phpMyAdmin geht das auch»): **O-01** ergänzt — Datenbanken bzw. Schemas mit gemeinsamem Namensanfang bis zum ersten `_` als Gruppe im Navigator, wie phpMyAdmin (`NavigationTreeEnableGrouping`); keine neue Anforderung |
 
 ## 1. Ausgangslage und Problem
 
 ### 1.1 Woher die Idee kommt
 
-Hoang arbeitet täglich mit vier Datenbanken: MariaDB und PostgreSQL lokal in Herd, SQLite in Tests und kleinen Installationen, MySQL bei Kunden und in den Pipelines von Basalto. Die Werkzeuge dafür sind getrennt, alt oder nicht im Browser. Der Auftrag vom 28.10.2026: ein Admin-Werkzeug wie phpMyAdmin oder phpPgAdmin, aber intuitiver, benutzerfreundlicher und für alle vier Plattformen — auf Laravel, ohne Passwort, ohne Dashboard und ohne Profilseite des Starter-Kits.
+Ich arbeite täglich mit vier Datenbanken: MariaDB und PostgreSQL lokal in Herd, SQLite in Tests und kleinen Installationen, MySQL bei Kunden und in den Pipelines von Basalto. Die Werkzeuge dafür sind getrennt, alt oder nicht im Browser. Der Auftrag vom 28.10.2026: ein Admin-Werkzeug wie phpMyAdmin oder phpPgAdmin, aber intuitiver, benutzerfreundlicher und für alle vier Plattformen — auf Laravel, ohne Passwort, ohne Dashboard und ohne Profilseite des Starter-Kits.
 
 ### 1.2 Das Problem
 
@@ -88,7 +88,7 @@ Priorität nach MoSCoW: **M** Must · **S** Should · **C** Could · **W** Won't
 |---|---|---|---|---|
 | A-01 | **Passwort entfernt:** Anmeldung mit Passwort, Registrierung, Passwort vergessen, zurücksetzen, ändern und bestätigen, Zwei-Faktor (TOTP) und E-Mail-Bestätigung des Starter-Kits sind entfernt | M | 0 | Routenliste ohne diese Routen bzw. Fortify-Endpunkte lehnen ab; Test ruft jede alte Adresse auf (404/405); Spalten `password`, `two_factor_*` entfernt oder ungenutzt |
 | A-02 | **Anmeldung mit Code per Mail:** sechs Ziffern, zehn Minuten gültig, einmalig, gehasht gespeichert, gedrosselt je Adresse und IP; gleiche Antwort für bekannte und unbekannte Adressen; Sitzung wird neu erzeugt | M | 0 | Tests für Erfolg, Ablauf, Wiederverwendung, falschen Code, Drosselung (benannter Limiter), unbekannte Adresse; Sitzungs-ID vor/nach mit Cookie geprüft |
-| A-03 | **Anmeldung mit Passkey** und Passkeys verwalten (hinzufügen, umbenennen, entfernen) im Bereich **Sicherheit** | M | 0 | Zeremonie mit virtuellem Authenticator im Test; einmal von Hand mit Touch ID (Hoang) |
+| A-03 | **Anmeldung mit Passkey** und Passkeys verwalten (hinzufügen, umbenennen, entfernen) im Bereich **Sicherheit** | M | 0 | Zeremonie mit virtuellem Authenticator im Test; einmal von Hand mit Touch ID (ich) |
 | A-04 | **Dashboard entfernt:** nach der Anmeldung erscheint die Verbindungsübersicht | M | 0 | `/dashboard` 404; Anmeldung leitet auf die Übersicht |
 | A-05 | **Profilseite entfernt:** kein Bearbeiten von Name und E-Mail durch die Person selbst, kein «Konto löschen»; das Kontomenü zeigt Sicherheit (Passkeys, Sitzungen), Darstellung (hell/dunkel, Sprache) und Abmelden | M | 0 | `/settings/profile` 404; Menü im Durchlauf |
 | A-06 | **Keine offene Registrierung:** erstes Konto im Browser mit dem **Einrichtungsschlüssel**, den phpdbadmin als Datei auf dem Server ablegt, oder per Konsole (`php artisan phpdbadmin:install`); danach gleich ein Passkey; weitere Konten per Einladung mit Ablauf durch einen Administrator | M | 0 | Test: Einladung annehmen, abgelaufene ablehnen; Befehl legt genau ein Administratorkonto an; falscher Schlüssel legt kein Konto an; Einrichtung geschlossen, sobald es ein Konto gibt |
@@ -106,7 +106,7 @@ Priorität nach MoSCoW: **M** Must · **S** Should · **C** Could · **W** Won't
 | V-04 | **Umgebung** je Verbindung (lokal, Test, Produktion) mit Farbe in Kopf, Reiter und Seitentitel; Produktion standardmässig schreibgeschützt — Schreibschutz in Schichten (Nur-lesen-Transaktion je Anweisung, vorbereitet, SQLite `OPEN_READONLY`), Lesekonto empfohlen | M | 1 | Test: schreibgeschützte Verbindung lehnt jede schreibende Anweisung ab, auch die Ausbruchsversuche aus `SecurityProbeTest` — F-7 |
 | V-05 | **Erlaubte Hosts und SQLite-Ordner** je Installation (Konfiguration); andere werden abgelehnt | M | 0 | Test mit nicht erlaubtem Host und Pfad (auch `..`, Symlink) |
 | V-06 | Verbindungen gruppieren, sortieren, suchen, Favoriten | S | 1 | Durchlauf |
-| V-07 | Herd-Dienste und `.env` der Herd-Sites als Vorschläge erkennen | C | 4 | Durchlauf auf Hoangs Mac |
+| V-07 | Herd-Dienste und `.env` der Herd-Sites als Vorschläge erkennen | C | 4 | Durchlauf auf meinem Mac |
 | V-08 | SSH-Tunnel | C | 4 | Test gegen einen lokalen SSH-Dienst |
 | V-09 | Verbindungen persönlich oder geteilt (Administrator teilt mit Rechten) | S | 2 | Test: persönliche Verbindung ist für andere 404 |
 | V-10 | **Warnung bei Konten mit zu vielen Rechten:** Superuser (PostgreSQL), Dateirechte (`FILE`, `LOAD_FILE` ohne `secure_file_priv`) — sichtbar an der Verbindung, mit Empfehlung eines eigenen Kontos | S | 1 | Test gegen Herd-`root` auf MariaDB und PostgreSQL (warnt) und ein Lesekonto (warnt nicht) — F-7 |
@@ -247,7 +247,7 @@ Priorität nach MoSCoW: **M** Must · **S** Should · **C** Could · **W** Won't
 
 ## 7. Erwarteter Nutzen
 
-- **Für Hoang:** ein Werkzeug statt drei; schneller und sicherer in Basalto, Fristo und Kundenprojekten.
+- **Für mich:** ein Werkzeug statt drei; schneller und sicherer in Basalto, Fristo und Kundenprojekten.
 - **Für Teams:** Konten statt geteilter Datenbank-Passwörter, Schreibschutz für die Produktion, Protokoll.
 - **Für Nguyen Development:** sichtbares Laravel-Produkt mit klarer Nische; Wissen über vier Treiber wird wiederverwendbar.
 
@@ -308,7 +308,7 @@ Alle offenen Punkte stehen mit Annahme im [Rückfragen-Katalog](../01-pre-projec
 | Schritt | Inhalt | Stand |
 |---|---|---|
 | 1 | Rückfragen beantworten (mindestens R-01, R-03, R-04, R-11, R-40) | ✅ 28.10.2026; übrige laufen mit Annahme |
-| 2 | Entscheid **Weiterführen** auf Grundlage dieses CR | ✅ 28.10.2026 (Hoang: «Feasibility starten») |
+| 2 | Entscheid **Weiterführen** auf Grundlage dieses CR | ✅ 28.10.2026 (meine Vorgabe: «Feasibility starten») |
 | 3 | Feasibility mit den Prüfpunkten F-1 bis F-10 ([02-feasibility](../02-feasibility/README.md)) | ✅ 28.10.2026 — 6 bestanden, 4 bedingt, Empfehlung Weiterführen |
 | 4 | Terms of Reference v1.0 nach Feasibility | ✅ verabschiedet 28.10.2026 |
 | 5 | Foundation: Gestaltung, PRL, Architektur, Datenmodell, Timebox-Plan; danach TB 00 Fundament | 🔨 begonnen 28.10.2026 |

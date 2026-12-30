@@ -1,6 +1,6 @@
 # Feasibility — phpdbadmin
 
-> **Status:** v1.0 (28.10.2026) — **Feasibility abgeschlossen: alle zehn Prüfpunkte belegt.** F-1 (Katalog), F-3 (Raster), F-4 (SQL-Editor), F-6 (Anmeldung), F-8 (Export und Import) und F-9 (Lizenzen) **bestanden**; F-2 (Verbindungen), F-5 (DDL mit Vorschau), F-7 (Sicherheit) und F-10 (Name) **bedingt bestanden** — mit Auflagen, die in CR-001 Fassung 3 als Anforderungen stehen. **Empfehlung: Weiterführen** (§ 14). Eingang: [CR-001](../00-change_request/CR-001-phpdbadmin.md) Fassung 2, Entscheid «Feasibility starten» von Hoang am 28.10.2026. Ausgang: Terms of Reference v1.0, ADR-Kandidaten (§ 13), Foundation.
+> **Status:** v1.0 (28.10.2026) — **Feasibility abgeschlossen: alle zehn Prüfpunkte belegt.** F-1 (Katalog), F-3 (Raster), F-4 (SQL-Editor), F-6 (Anmeldung), F-8 (Export und Import) und F-9 (Lizenzen) **bestanden**; F-2 (Verbindungen), F-5 (DDL mit Vorschau), F-7 (Sicherheit) und F-10 (Name) **bedingt bestanden** — mit Auflagen, die in CR-001 Fassung 3 als Anforderungen stehen. **Empfehlung: Weiterführen** (§ 14). Eingang: [CR-001](../00-change_request/CR-001-phpdbadmin.md) Fassung 2, mein Entscheid «Feasibility starten» vom 28.10.2026. Ausgang: Terms of Reference v1.0, ADR-Kandidaten (§ 13), Foundation.
 
 ## 1. Zweck und Vorgehen
 
@@ -17,7 +17,7 @@ Die Feasibility prüft die zehn Punkte aus der [README](README.md), die das Prod
 | F-1 | **Katalog** — reicht die Introspektion von Laravel? | `CatalogProbeTest` (8 Proben) | **bestanden** |
 | F-2 | **Verbindungen** — Zeitlimit, Abbrechen, Zeitzone, Fehler | `ConnectionProbeTest` (13 Proben) | **bedingt** — MySQL meldet Abbrüche still, SQLite kennt kein Zeitlimit |
 | F-3 | **Raster** — 1 Mio. Zeilen, 1'000 Tabellen | `LargeTableProbeTest` (8 Proben, `PROBE_GROSS=1`), Raster-Probe im Browser | **bestanden** |
-| F-4 | **SQL-Editor** — Dialekte, Vervollständigung | CodeMirror 6 installiert, Probe-Seite, `editor-completion-probe.mjs` | **bestanden** — Sichtprüfung im Browser durch Hoang offen |
+| F-4 | **SQL-Editor** — Dialekte, Vervollständigung | CodeMirror 6 installiert, Probe-Seite, `editor-completion-probe.mjs` | **bestanden** — Sichtprüfung im Browser durch mich offen |
 | F-5 | **DDL mit Vorschau** — Vorschau = Ausführung? | `DdlPreviewProbeTest` (24 Proben) | **bedingt** — «Anwenden» braucht je Treiber ein eigenes Verfahren |
 | F-6 | **Anmeldung** ohne Passwort | Quellcode Fortify 1.41, Vorlage Basalto mit gleichen Versionen | **bestanden** |
 | F-7 | **Sicherheit** — Schreibschutz, Dateien, Meldungen | `SecurityProbeTest` (13 Proben) | **bedingt** — Schutz hält; Konten mit Dateirechten brauchen eine Warnung |
@@ -90,7 +90,7 @@ Die Feasibility prüft die zehn Punkte aus der [README](README.md), die das Prod
 
 **Frage.** Trägt CodeMirror 6 die Hervorhebung und Vervollständigung je Dialekt mit einem grossen Schema, und was kostet es im Bündel?
 
-**Nachweis.** Pakete probeweise installiert (Freigabe Hoang 28.10.2026): `codemirror` 6.0.2, `@codemirror/lang-sql` 6.10.0 (17 Pakete, alle MIT, nichts herabgestuft, 0 Schwachstellen). Probe-Seite `/probe/editor` (nur lokal) mit Dialektwahl; `tests/Feature/Feasibility/editor-completion-probe.mjs` prüft die Vervollständigung ohne Browser.
+**Nachweis.** Pakete probeweise installiert (meine Freigabe 28.10.2026): `codemirror` 6.0.2, `@codemirror/lang-sql` 6.10.0 (17 Pakete, alle MIT, nichts herabgestuft, 0 Schwachstellen). Probe-Seite `/probe/editor` (nur lokal) mit Dialektwahl; `tests/Feature/Feasibility/editor-completion-probe.mjs` prüft die Vervollständigung ohne Browser.
 
 **Befunde.**
 
@@ -99,7 +99,7 @@ Die Feasibility prüft die zehn Punkte aus der [README](README.md), die das Prod
 - **Bündel:** Editor-Seite 425 KB (138 KB gzip), eigener Chunk — wird nur geladen, wenn der SQL-Reiter offen ist.
 - **Sichtprüfung im eingebauten Browser nicht möglich:** Seit 15:35 läuft `php artisan dev` mit Vite auf Port 5173 (aus einem Terminal gestartet), und der eingebaute Browser blockiert fremde Ports. Die Raster-Seite lief kurz davor noch über den Build.
 
-**Ergebnis: bestanden** — die Sichtprüfung (Tippen, Vorschlagsliste, Dialektwechsel) unter `https://phpdbadmin.test/probe/editor` übernimmt Hoang.
+**Ergebnis: bestanden** — die Sichtprüfung (Tippen, Vorschlagsliste, Dialektwechsel) unter `https://phpdbadmin.test/probe/editor` übernehme ich.
 
 ## 7. F-5 — DDL mit Vorschau
 
@@ -177,7 +177,7 @@ Die Feasibility prüft die zehn Punkte aus der [README](README.md), die das Prod
 
 **Befunde.** Eingetragen ist die Marke **PHPMYADMIN** der Software Freedom Conservancy — nur in den USA (Klasse 9); in der EU, der Schweiz und bei der WIPO kein Eintrag gefunden (TMview, kein amtliches Register). «phpdbadmin» ist in keinem durchsuchten Register eingetragen. Belegt sind die **GitHub-Organisation `phpdbadmin`** (leer, seit 2022) und das ruhende Projekt **`cclark61/phpdbadmin`** (GPL-3, letzter Push 04/2023). `phpdbadmin.com` ist abgelaufen und in der Wiederherstellungsfrist; `.ch`, `.org`, `.net`, `.io`, `.dev` sind frei. Packagist, npm und Docker Hub: frei.
 
-**Ergebnis: bedingt bestanden.** Auflagen vor dem ersten öffentlichen Auftritt: Domains sichern (Hoang), Repo unter `hoang-79/phpdbadmin`, Hinweis «nicht verbunden mit phpMyAdmin» in README und Website, kein Logo oder Satz, der eine Nähe zu phpMyAdmin behauptet.
+**Ergebnis: bedingt bestanden.** Auflagen vor dem ersten öffentlichen Auftritt: Domains sichern (ich), Repo unter `hoang-79/phpdbadmin`, Hinweis «nicht verbunden mit phpMyAdmin» in README und Website, kein Logo oder Satz, der eine Nähe zu phpMyAdmin behauptet.
 
 ## 13. Folgen für Anforderungen und Architektur
 

@@ -3,7 +3,7 @@
 | Feld | Wert |
 |---|---|
 | Status | Angenommen |
-| Datum | 28.10.2026 (Foundation; F-4, Freigabe der Pakete durch Hoang) |
+| Datum | 28.10.2026 (Foundation; F-4, Freigabe der Pakete durch mich) |
 | Betrifft | Oberfläche SQL-Reiter |
 
 ## Kontext
@@ -24,7 +24,7 @@ Der Editor braucht Hervorhebung und Vervollständigung je Dialekt aus dem Schema
 
 ## Konsequenzen
 
-- Sichtprüfung im Browser durch Hoang steht aus (Probe-Seite `/probe/editor`).
+- Sichtprüfung im Browser durch mich steht aus (Probe-Seite `/probe/editor`).
 - Bei Updates der Pakete Lizenzliste neu erzeugen (ADR-010).
 
 Siehe [Solution-Architektur](../../03-foundation/solution-architecture.md) · [Feasibility](../../02-feasibility/feasibility.md)

@@ -1,6 +1,6 @@
 # Name und Marke — phpdbadmin (F-10)
 
-**Stand:** 28.10.2026 · Recherchebefund, keine Rechtsberatung. Name entschieden von Hoang (R-04); hier geht es nur darum, ihn abzusichern. Jede Angabe nennt Fundort und Prüfart: **geöffnet** (Seite oder Befehl selbst gelesen) oder **Suche** (nur Suchergebnis). Nichts wurde registriert oder abgeschickt.
+**Stand:** 28.10.2026 · Recherchebefund, keine Rechtsberatung. Den Namen habe ich entschieden (R-04); hier geht es nur darum, ihn abzusichern. Jede Angabe nennt Fundort und Prüfart: **geöffnet** (Seite oder Befehl selbst gelesen) oder **Suche** (nur Suchergebnis). Nichts wurde registriert oder abgeschickt.
 
 ## 1. Marke «phpMyAdmin»
 
@@ -38,7 +38,7 @@ Das **Markenrisiko ist gering bis mittel**: Die einzige einschlägige Marke ist 
 
 **Auflagen vor dem ersten öffentlichen Auftritt** (in den Terms of Reference § 10):
 
-1. Domains sichern: `.ch` (Hauptdomain), dazu `.org`, `.net`, `.io`, `.dev` nach Wahl; `.com` beobachten — Hoang.
+1. Domains sichern: `.ch` (Hauptdomain), dazu `.org`, `.net`, `.io`, `.dev` nach Wahl; `.com` beobachten — ich.
 2. Repository unter `hoang-79/phpdbadmin` (die Organisation `phpdbadmin` ist belegt); Packagist-Vendor und npm-Name mit der ersten Veröffentlichung belegen.
 3. In README und Website: «phpdbadmin ist nicht mit phpMyAdmin oder der Software Freedom Conservancy verbunden; phpMyAdmin ist eine Marke der SFC.» Kein phpMyAdmin-Logo, keine Sätze wie «der neue phpMyAdmin».
 4. Eigene Markenanmeldung: tiefe Priorität; falls gewünscht vorher eine Ähnlichkeitsrecherche beim IGE oder einer Anwältin.

@@ -1218,7 +1218,7 @@ def aenderungsleiste() -> str:
 def statusleiste() -> str:
     return (
         '<div class="mk-statusleiste mk-zahl">'
-        # Endlos scrollen (ADR-006, Entscheid Hoang 28.10.2026): nur Position, keine Seitenknöpfe
+        # Endlos scrollen (ADR-006, mein Entscheid 28.10.2026): nur Position, keine Seitenknöpfe
         '<span>sichtbar Zeilen 1–16 von 212</span>'
         '<span>geladen 200 · die restlichen 12 werden beim Scrollen vorgeladen</span>'
         '<span class="mk-trenner" style="height:16px;align-self:center"></span>'

@@ -3,12 +3,12 @@
 | Feld | Wert |
 |---|---|
 | Status | Angenommen |
-| Datum | 28.10.2026 (Entscheid Hoang, R-40; F-9) |
+| Datum | 28.10.2026 (mein Entscheid, R-40; F-9) |
 | Betrifft | Repository, Abhängigkeiten |
 
 ## Kontext
 
-Hoang hat MIT gewählt (Markt überwiegend kostenlos, Schaufenster für Nguyen Development). Geprüft: Composer 101 Pakete MIT/BSD/Apache, `nette/*` wahlweise BSD-3; npm-Laufzeit MIT/ISC/BSD/Apache; neue Pakete MIT.
+Ich habe MIT gewählt (Markt überwiegend kostenlos, Schaufenster für Nguyen Development). Geprüft: Composer 101 Pakete MIT/BSD/Apache, `nette/*` wahlweise BSD-3; npm-Laufzeit MIT/ISC/BSD/Apache; neue Pakete MIT.
 
 ## Optionen
 

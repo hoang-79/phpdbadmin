@@ -1,6 +1,6 @@
 # Timebox 02 — Datenraster und Filter
 
-**Stand:** 29.10.2026 · ✅ abgeschlossen — auf Hoangs Auftrag «mache alle TB durch» ohne Rückfragen gebaut.
+**Stand:** 29.10.2026 · ✅ abgeschlossen — auf meinen Auftrag «alle TB durchgehen» ohne Rückfragen gebaut.
 
 ## Ziel
 
