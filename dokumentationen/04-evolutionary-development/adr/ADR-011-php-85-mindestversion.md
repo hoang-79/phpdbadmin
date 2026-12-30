@@ -2,7 +2,7 @@
 
 | Feld | Wert |
 |---|---|
-| Status | Angenommen (Hoang, 28.10.2026) |
+| Status | Angenommen (Vorgabe vom 28.10.2026) |
 | Datum | 28.10.2026 (Foundation) |
 | Betrifft | Installation, Hosting, `composer.json` |
 
@@ -20,7 +20,7 @@ Der Schutz von SQLite gegen `ATTACH` fremder Dateien braucht `Pdo\Sqlite::setAut
 
 ## Entscheid
 
-**Option A** (entschieden von Hoang am 28.10.2026). `composer.json` auf `^8.5` in TB 00; Herd läuft bereits mit 8.5.
+**Option A** (entschieden von mir am 28.10.2026). `composer.json` auf `^8.5` in TB 00; Herd läuft bereits mit 8.5.
 
 ## Konsequenzen
 

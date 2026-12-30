@@ -1,6 +1,6 @@
 # Timebox 08 — Sicherheit, Barrierefreiheit, Mobil, Hilfe, Installation → v1.0
 
-**Stand:** 29.10.2026 · ✅ abgeschlossen bis auf den axe-Lauf (siehe O-08) — auf Hoangs Auftrag «mache alle TB durch» ohne Rückfragen.
+**Stand:** 29.10.2026 · ✅ abgeschlossen bis auf den axe-Lauf (siehe O-08) — auf meinen Auftrag «mache alle TB durch» ohne Rückfragen.
 
 ## Ziel
 
@@ -22,7 +22,7 @@ phpdbadmin so weit bringen, dass jemand es installieren und sicher betreiben kan
 
 **Mobil (O-07).** Durchlauf bei 375 px (Verbindungen, Raster als Karten, Struktur, SQL-Editor, Server, Verwaltung, Export), 768 px (Raster, Export) und 1440 px. Befund: bei 768 px quetschte das Suchfeld im Kopf den Verbindungs-Chip auf einen Buchstaben — der Chip schrumpft nicht mehr, das Suchfeld schon. Bearbeiten bleibt auf dem Telefon möglich, ist aber für den Desktop gebaut (O-07: «Bearbeiten am Desktop»).
 
-**Barrierefreiheit (O-08).** Ersatzprüfung, weil axe hier nicht laufen kann (siehe unten): Kontraste aller Farbpaare in Hell und Dunkel über `werkzeuge/kontraste.py` (alle ≥ 4,5:1, Fokus ≥ 3:1); jeder Knopf und Link ohne sichtbaren Text hat einen Namen (Skript über alle Vue-Dateien, zwei Fundstellen geprüft: beide über Inhalt bzw. `<label>` benannt); Bedienbaumstruktur im Browser gelesen; neu: Sprunglink «Zum Inhalt springen» als erster Tab-Halt, `main` als Ziel; `lang` am Dokument je Konto. **Offen:** axe selbst — er braucht ein Skript im Browser, und jeder Skriptaufruf löst bei Hoang einen Bestätigungsdialog aus. Vorschlag: einmal von Hand mit der axe-Erweiterung über Anmeldung, Verbindungen, Raster, Zeilen-Detail, Vorschau, SQL-Editor, Export.
+**Barrierefreiheit (O-08).** Ersatzprüfung, weil axe hier nicht laufen kann (siehe unten): Kontraste aller Farbpaare in Hell und Dunkel über `werkzeuge/kontraste.py` (alle ≥ 4,5:1, Fokus ≥ 3:1); jeder Knopf und Link ohne sichtbaren Text hat einen Namen (Skript über alle Vue-Dateien, zwei Fundstellen geprüft: beide über Inhalt bzw. `<label>` benannt); Bedienbaumstruktur im Browser gelesen; neu: Sprunglink «Zum Inhalt springen» als erster Tab-Halt, `main` als Ziel; `lang` am Dokument je Konto. **Offen:** axe selbst — er braucht ein Skript im Browser, und jeder Skriptaufruf löst bei mir einen Bestätigungsdialog aus. Vorschlag: einmal von Hand mit der axe-Erweiterung über Anmeldung, Verbindungen, Raster, Zeilen-Detail, Vorschau, SQL-Editor, Export.
 
 **Hilfe (N-05).** Seite `help` aus `resources/help/de.md` und `en.md` (Markdown, HTML darin wird entfernt), elf Abschnitte mit festen Ankern. Einstiege: Kontomenü, Befehlspalette, Kürzel-Dialog; Verweise im Freigabe-Dialog, in der SQL-Vorschau, in der Server-Verwaltung und in der Verwaltung. «Doku-Prüfung im Commit»: `HelpControllerTest` prüft, dass jeder `<HelpLink anchor>` in beiden Sprachen einen Abschnitt trifft und beide Sprachen dieselben Abschnitte haben.
 
@@ -38,7 +38,7 @@ phpdbadmin so weit bringen, dass jemand es installieren und sicher betreiben kan
 |---|---|
 | Kernabläufe (Bearbeiten, Struktur, Export, Import) auf vier Treibern getestet, inklusive Elterntabelle mit Kindern | ✅ TB 04 (`RowEditorTest`), TB 05 (Elterntabelle mit Kindern je Treiber), TB 06 (Rundlauf je Treiber) |
 | White-Box-Sicherheitsprüfung nach OWASP ohne hohen Befund | ✅ nach Behebung von H-01 (`cab3ec5`) |
-| axe ohne Befund in den Kernbildschirmen | ◐ Ersatzprüfung; axe-Lauf offen (Hoang, von Hand) |
+| axe ohne Befund in den Kernbildschirmen | ◐ Ersatzprüfung; axe-Lauf offen (ich, von Hand) |
 | Installation in einem leeren Ordner unter 15 Minuten | ✅ 11 s mit Caches |
 
 ## Tests

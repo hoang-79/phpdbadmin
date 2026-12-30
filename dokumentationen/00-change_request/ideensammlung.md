@@ -6,13 +6,13 @@
 
 ### 1.1 Auslöser
 
-Hoang am 28.10.2026: «Ein Admin-Tool für verschiedene Datenbanken — MariaDB, MySQL, PostgreSQL und SQLite. Wie phpMyAdmin oder phpPgAdmin, aber intuitiver und benutzerfreundlicher, und es soll verschiedene Plattformen bedienen können.» Dazu drei feste Vorgaben für das Laravel-Starter-Kit: **kein Passwort** (nur Passkey und Code per Mail), **kein Dashboard**, **kein Profil**. Vorgehen und Dokumentation wie bei Fristo und Basalto.
+Meine Vorgabe vom 28.10.2026: «Ein Admin-Tool für verschiedene Datenbanken — MariaDB, MySQL, PostgreSQL und SQLite. Wie phpMyAdmin oder phpPgAdmin, aber intuitiver und benutzerfreundlicher, und es soll verschiedene Plattformen bedienen können.» Dazu drei feste Vorgaben für das Laravel-Starter-Kit: **kein Passwort** (nur Passkey und Code per Mail), **kein Dashboard**, **kein Profil**. Vorgehen und Dokumentation wie bei Fristo und Basalto.
 
 Ausgangspunkt im Repo ist ein frisches Laravel-13-Starter-Kit (Vue) mit Laravel Boost (Commits `a7a2127` bis `fa95ab3`). Unter `~/Development` liegen Kopien von phpMyAdmin 5.2.2 und phpPgAdmin 7.13.0 — sie dienen als Anschauung für den Funktionsumfang; ihr Code wird nicht übernommen (GPL, und phpdbadmin baut seine Oberfläche ohnehin neu).
 
 ### 1.2 Name
 
-**phpdbadmin** ist der Name — entschieden von Hoang am 28.10.2026 (R-04), nach der Prüfung unten und gegen meinen Vorschlag einer Namensfindung. Er sagt sofort, was gemeint ist: «wie phpMyAdmin, aber für alle Datenbanken», und wird so auch gesucht.
+**phpdbadmin** ist der Name — entschieden von mir am 28.10.2026 (R-04), nach der Prüfung unten und ohne die zuerst vorgesehene Namensfindung. Er sagt sofort, was gemeint ist: «wie phpMyAdmin, aber für alle Datenbanken», und wird so auch gesucht.
 
 | Prüfung | Befund (28.10.2026) |
 |---|---|
@@ -23,7 +23,7 @@ Ausgangspunkt im Repo ist ein frisches Laravel-13-Starter-Kit (Vue) mit Laravel 
 | Verwechslung | sehr nahe an «phpMyAdmin» — hilft beim Finden, kann aber Markenrechte des phpMyAdmin-Projekts berühren (zu prüfen) |
 | Aussage | nennt die Technik (PHP), nicht den Nutzen; Kundinnen und Kunden interessiert PHP nicht |
 
-Mein Vorschlag war, den Namen nur als Arbeitstitel zu führen und vor dem ersten öffentlichen Auftritt eine Namensfindung zu machen. **Entscheid 28.10.2026: phpdbadmin ist der Name.** Folgen: `phpdbadmin.ch` sichern (Hoang); vor dem ersten öffentlichen Auftritt eine Markenrecherche (IGE, EUIPO) zur Nähe zu «phpMyAdmin» und ein eigenständiger Auftritt (Logo, Farben), der nicht wie phpMyAdmin aussieht (Prüfpunkt F-10).
+Mein Vorschlag war, den Namen nur als Arbeitstitel zu führen und vor dem ersten öffentlichen Auftritt eine Namensfindung zu machen. **Entscheid 28.10.2026: phpdbadmin ist der Name.** Folgen: `phpdbadmin.ch` sichern (ich); vor dem ersten öffentlichen Auftritt eine Markenrecherche (IGE, EUIPO) zur Nähe zu «phpMyAdmin» und ein eigenständiger Auftritt (Logo, Farben), der nicht wie phpMyAdmin aussieht (Prüfpunkt F-10).
 
 ### 1.3 Bezug zu den anderen Vorhaben
 
@@ -35,7 +35,7 @@ Basalto (CMS, läuft auf SQLite, MariaDB, MySQL und PostgreSQL), Fristo (Postgre
 
 ### 2.1 Das Problem
 
-1. **Ein Werkzeug je Datenbank.** phpMyAdmin kann nur MySQL und MariaDB, phpPgAdmin nur PostgreSQL, für SQLite braucht es ein drittes. Wer wie Hoang alle vier nutzt, wechselt Oberfläche, Begriffe und Gewohnheiten.
+1. **Ein Werkzeug je Datenbank.** phpMyAdmin kann nur MySQL und MariaDB, phpPgAdmin nur PostgreSQL, für SQLite braucht es ein drittes. Wer wie ich alle vier nutzt, wechselt Oberfläche, Begriffe und Gewohnheiten.
 2. **Bedienung aus einer anderen Zeit.** Ein Formular je Datensatz, viele Reiter, Bestätigungen ohne Inhalt («Wirklich ausführen?»). Die Werkzeuge zeigen Tabellen, aber sie führen nicht durch die Arbeit.
 3. **Ändern ohne Netz.** Ein Klick schreibt sofort; es gibt keine Vorschau des SQL, kein Sammeln von Änderungen, kein Rückgängig und kein Protokoll. Die Produktion sieht aus wie die lokale Datenbank.
 4. **Anmeldung mit Datenbank-Passwörtern.** phpMyAdmin und Adminer melden direkt mit Datenbank-Zugangsdaten an; öffentlich erreichbare Installationen sind ein bekanntes Angriffsziel.
@@ -92,7 +92,7 @@ Was «intuitiver und benutzerfreundlicher» heisst, legen diese Prinzipien fest.
 | P-07 | **Zustände erklären** | leere Tabelle, Fehler, Laden — jeweils mit Ursache in Klartext und dem nächsten Schritt |
 | P-08 | **Lernen nebenbei** | das gezeigte SQL ist kopierbar und lässt sich im Editor öffnen |
 | P-09 | **Sicher ab Werk** | kein Passwort, verschlüsselte Zugangsdaten, erlaubte Hosts, Protokoll, CSP |
-| P-10 | **Keine Scrollbalken, wo vermeidbar** | Regel von Hoang (15.10.2026); das Datenraster ist die begründete Ausnahme für waagrechtes Scrollen, mit fixierter erster Spalte und Verlaufskante (R-25) |
+| P-10 | **Keine Scrollbalken, wo vermeidbar** | Meine Regel (15.10.2026); das Datenraster ist die begründete Ausnahme für waagrechtes Scrollen, mit fixierter erster Spalte und Verlaufskante (R-25) |
 | P-11 | **Deutsch und Englisch, Sie-Form** | Oberfläche zweisprachig ab v1.0 |
 
 ## 7. Womit — Technik (Vorschlag)
@@ -104,7 +104,7 @@ Was «intuitiver und benutzerfreundlicher» heisst, legen diese Prinzipien fest.
 | Zielverbindungen | Konfiguration aus der App-Datenbank, Verbindung je Anfrage mit `DB::build()`, Grenzen je Treiber (Zeitlimit, nur lesen) | Prüfpunkt Feasibility |
 | Katalog | Laravel-Schema-Introspektion, ergänzt durch eine **Dialekt-Schicht** je Treiber für Prozesse, Rechte, Routinen, EXPLAIN, Server-Werte | Prüfpunkt Feasibility |
 | Struktur ändern | `Blueprint` + `toSql()` bzw. `pretend()` für die SQL-Vorschau; SQLite-Tabellenumbau wie Laravel | Prüfpunkt Feasibility |
-| SQL-Editor | CodeMirror 6 mit SQL-Dialekten (MIT) | probeweise installiert 28.10.2026 (Freigabe Hoang), F-4 bestanden |
+| SQL-Editor | CodeMirror 6 mit SQL-Dialekten (MIT) | probeweise installiert 28.10.2026 (meine Freigabe), F-4 bestanden |
 | Datenraster | eigenes Raster mit `@tanstack/vue-virtual` (MIT), Blättern über den Schlüssel | probeweise installiert, F-3 bestanden |
 | App-Datenbank | SQLite als Vorgabe (Konten, Passkeys, Verbindungen, Verlauf, Protokoll) | Annahme R-31 |
 | Hintergrund | Queue (`database`) für Export und Import | vorhanden |
@@ -142,11 +142,11 @@ Rund 40–50 Personentage bis v1.2, Schätzung vor der Feasibility. **Entschiede
 
 ## 11. Wer — Rollen
 
-Hoang Nguyen als Business Sponsor, Visionary, Projektleitung und Technical Coordinator in Personalunion; Claude Code als Pair. Business Ambassador: Hoang selbst als erster Nutzer, später ein Laravel-Entwickler aus dem Umfeld als Gegenleser (R-02).
+Hoang Nguyen als Business Sponsor, Visionary, Projektleitung und Technical Coordinator in Personalunion; Claude Code als Werkzeug. Business Ambassador: ich selbst als erster Nutzer, später ein Laravel-Entwickler aus dem Umfeld als Gegenleser (R-02).
 
 ## 12. Woran gemessen — Erfolgskriterien (Vorschlag)
 
-- Hoang ersetzt phpMyAdmin, phpPgAdmin und den Desktop-Client im eigenen Alltag ab v1.0.
+- Ich ersetze phpMyAdmin, phpPgAdmin und den Desktop-Client im eigenen Alltag ab v1.0.
 - Häufige Aufgaben (Tabelle öffnen, filtern, Zeile ändern, exportieren) in höchstens drei Klicks oder zwei Tastenkürzeln.
 - Dieselben Abläufe sind auf vier Datenbanken automatisch getestet (MySQL 8.4, MariaDB 10.11, PostgreSQL 18, SQLite).
 - Die erste Seite einer Tabelle mit einer Million Zeilen erscheint lokal in unter einer Sekunde.

@@ -7,9 +7,9 @@
 | Stufe | Ort | Bemerkung |
 |---|---|---|
 | Dev | `https://phpdbadmin.test` | Laravel Herd (macOS), PHP 8.5; MySQL 8.4 :3307, MariaDB 10.11 :3306, PostgreSQL 18 :5432 |
-| Demo | offen | öffentliche Demo mit SQLite-Beispieldatenbanken (cyon oder Laravel Cloud) — Entscheid Hoang |
+| Demo | offen | öffentliche Demo mit SQLite-Beispieldatenbanken (cyon oder Laravel Cloud) — mein Entscheid |
 | Produktion | beim Anwender | selbst gehostet neben den eigenen Datenbanken |
-| Website | [`https://phpdbadmin.net`](https://phpdbadmin.net) (online seit 30.10.2026) | statische Landingpage aus `website/` (Deutsch, Englisch) bei cyon im Webhosting `hegodidy` (`s116.cyon.net`), Ordner `public_html/phpdbadmin.net` — Entscheid Hoang 30.10.2026: eigene Domain, registriert bei cyon (`.com` ist fremd vergeben) |
+| Website | [`https://phpdbadmin.net`](https://phpdbadmin.net) (online seit 30.10.2026) | statische Landingpage aus `website/` (Deutsch, Englisch) bei cyon im Webhosting `hegodidy` (`s116.cyon.net`), Ordner `public_html/phpdbadmin.net` — mein Entscheid 30.10.2026: eigene Domain, registriert bei cyon (`.com` ist fremd vergeben) |
 
 ## Installation beim Anwender
 
@@ -54,7 +54,7 @@ Ohne Konsole: Code hochladen, Dokumentenwurzel `public/`, Seite öffnen — die 
 
 ## Release veröffentlichen
 
-Releases baut Hoang lokal (spart Actions-Minuten, der Signaturschlüssel verlässt den Mac nie):
+Releases baue ich lokal (spart Actions-Minuten, der Signaturschlüssel verlässt den Mac nie):
 
 ```bash
 npm run build

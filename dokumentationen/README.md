@@ -7,7 +7,7 @@ Die Dokumentation folgt dem DSDM-Prozess (Schema wie Fristo und Basalto). Jede P
 > **Rahmen (Stand 28.10.2026 — Pre-Project, erste Runde)**
 >
 > **Produkt:** Datenbank-Verwaltung im Browser für vier Datenbanken mit derselben Bedienung; Leitsatz-Entwurf *«Alle vier Datenbanken. Eine Oberfläche. Nichts passiert ungesehen.»*
-> **Vorgaben (Hoang 28.10.2026):** Laravel-Projekt · Starter-Kit **ohne Passwort** (nur Passkey und Code per Mail), **ohne Dashboard**, **ohne Profil** · Doku wie Fristo und Basalto.
+> **Meine Vorgaben (28.10.2026):** Laravel-Projekt · Starter-Kit **ohne Passwort** (nur Passkey und Code per Mail), **ohne Dashboard**, **ohne Profil** · Doku wie Fristo und Basalto.
 > **Entschieden 28.10.2026:** Produkt von Nguyen Development unter **MIT** (R-01, R-40) · **lokal und selbst gehostet**, kein SaaS (R-11) · läuft **neben Basalto**, das bis zur Beta Vorrang hat (R-03) · Name **phpdbadmin** endgültig (R-04).
 > **Befund der Recherche:** phpMyAdmin 5.2 ist nicht für PHP 8.4+ freigegeben, phpPgAdmin ruht seit 2023, Adminer ist breit, aber knapp; Jaxon DbAdmin (PHP, 0.35) zielt seit Oktober 2026 in dieselbe Lücke ([Marktbild](00-change_request/marktbild.md)).
 > **Technik:** Laravel 13 bringt Verbindungen zur Laufzeit, Introspektion für alle Treiber und DDL mit Vorschau mit — eine Dialekt-Schicht deckt nur die Unterschiede ab ([CR-001 § 3.2](00-change_request/CR-001-phpdbadmin.md#32-architektur)).

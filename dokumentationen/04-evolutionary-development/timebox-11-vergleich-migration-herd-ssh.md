@@ -12,7 +12,7 @@ Komfort für Entwickler: zwei Schemas vergleichen und das Ziel per Skript anglei
 |---|---|---|---|
 | S-08 | Schemavergleich zweier Datenbanken mit Änderungsskript | C | ✅ |
 | S-09 | Laravel-Migration aus einer bestehenden Tabelle erzeugen | C | ✅ |
-| V-07 | Herd-Dienste und `.env` der Herd-Sites als Vorschläge erkennen | C | ✅ (Durchlauf auf Hoangs Mac offen; Erkennung gegen seinen Herd-Ordner gelesen: 3 Dienste, 30 Sites in 60 ms) |
+| V-07 | Herd-Dienste und `.env` der Herd-Sites als Vorschläge erkennen | C | ✅ (Durchlauf auf meinem Mac offen; Erkennung gegen meinen Herd-Ordner gelesen: 3 Dienste, 30 Sites in 60 ms) |
 | V-08 | SSH-Tunnel | C | ✅ |
 
 Keine Wireframes (Stufe 4); gestaltet im Stil der Wireframes 04 (Verbindung anlegen), 06 (SQL-Vorschau) und 08 (Struktur).
@@ -45,7 +45,7 @@ Das Formular «Verbindung anlegen» zeigt Administratoren lokal die Vorschläge 
 |---|---|---|
 | S-08 | Test mit zwei Ständen | Je Treiber zwei Schemas auf demselben Server (zweite Datenbank `…_b`, in PostgreSQL Schema `vergleich_b`, in SQLite zweite Datei): alle Unterschiede gefunden (Tabelle neu und nur im Ziel, Länge, NULL, Vorgabe, Spalte neu und nur im Ziel, eindeutiger Index statt gewöhnlichem, Index neu, Fremdschlüssel mit anderer Regel); Skript angewendet → erneuter Vergleich ohne Unterschied; ohne «entfernen» bleibt genau, was nur im Ziel steht. **Gegenseitig zwischen Treibern:** MySQL → PostgreSQL, PostgreSQL → MySQL, SQLite → MariaDB, MariaDB → SQLite, PostgreSQL → SQLite, MySQL → MariaDB — Skript angewendet, danach keine Unterschiede in Tabellen, Spalten (Art), Indizes, Fremdschlüsseln |
 | S-09 | Migration erzeugt dieselbe Tabelle auf einem anderen Treiber | Generierte Datei in einen Ordner geschrieben, mit `include` geladen, `up()` gegen die Testdatenbank des anderen Treibers (MySQL → PostgreSQL, PostgreSQL → MySQL, SQLite → MariaDB, MariaDB → SQLite), danach mit dem Vergleich aus S-08 geprüft: drei Tabellen mit Fremdschlüssel ohne Unterschied |
-| V-07 | Durchlauf auf Hoangs Mac | Test gegen einen nachgebauten Herd-Ordner (Dienste, geparkte und verknüpfte Sites, `.env` mit `DB_URL`, SQLite, nicht erlaubter Host); Passwörter weder im Vorschlag noch in der nachgeladenen Antwort; Passwort nur für denselben Host, Port und Benutzer. Erkennung gegen Hoangs echten Herd-Ordner gelesen (ohne Passwörter auszugeben). **Browser-Durchlauf offen** |
+| V-07 | Durchlauf auf meinem Mac | Test gegen einen nachgebauten Herd-Ordner (Dienste, geparkte und verknüpfte Sites, `.env` mit `DB_URL`, SQLite, nicht erlaubter Host); Passwörter weder im Vorschlag noch in der nachgeladenen Antwort; Passwort nur für denselben Host, Port und Benutzer. Erkennung gegen meinen echten Herd-Ordner gelesen (ohne Passwörter auszugeben). **Browser-Durchlauf offen** |
 | V-08 | Test gegen einen lokalen SSH-Dienst | `SshTunnelTest` gegen `PHPDBADMIN_TEST_SSH_*`: Tunnel zu MariaDB mit Fingerabdruck, gespeicherte Verbindung öffnet lesend und schreibend über **einen** Tunnel und schliesst ihn am Ende, Schlüssel abgelehnt, Host-Schlüssel geändert, Datenbank hinter dem Tunnel nicht erreichbar. Auf diesem Mac läuft kein SSH-Dienst (Remote Login aus) — der Test überspringt dann sichtbar; für die Abnahme lief er gegen einen vorübergehend gestarteten `sshd` als Benutzer auf `127.0.0.1:22222` (nur Schlüssel), 10 von 10 bestanden. Ohne Dienst laufen immer: falsche und richtige Passphrase, nicht erlaubter SSH-Server, Ziel ausserhalb der Liste, Schlüsseldatei ausserhalb der Ordner |
 
 Querschnitt: Vergleich und Migration brauchen nur «ansehen» (es wird nichts ausgeführt), fremde Verbindungen sind 404 (T-16). Passwort, Schlüssel und Passphrase gehen nie an den Browser (Seiten, nachgeladene Eigenschaften, JSON von «Verbindung testen») und nie ins Protokoll — dort steht nur `ssh: true`. Schlüssel liegen verschlüsselt (Rohwert ≠ Klartext, Test).
@@ -110,7 +110,7 @@ Prüfkette vor jedem Commit: `vp check`, `vue-tsc`, Pint, Larastan, PHPUnit — 
 
 ## Offen
 
-- **Browser-Durchlauf** bei 1440, 768 und 375 px, hell und dunkel — Vergleich, Migration, Formular mit Herd-Vorschlägen und SSH-Abschnitt — Hauptstrang; V-07 auf Hoangs Mac.
+- **Browser-Durchlauf** bei 1440, 768 und 375 px, hell und dunkel — Vergleich, Migration, Formular mit Herd-Vorschlägen und SSH-Abschnitt — Hauptstrang; V-07 auf meinem Mac.
 - **Vergleich unter der Verbindung:** die Seite nimmt `?source=<Verbindung>` schon an; ein Einstieg aus dem Arbeitsbildschirm fehlt (Navigator und Kopf gehören TB 10a bzw. dem Hauptstrang).
 - **Nicht übertragbar** und als Hinweis im Skript: Checks ausser Aufzählung und JSON, eigene Typen in PostgreSQL (Aufzählungen als Text), Ausdrücke als Vorgabe zwischen Treibern (ausser `CURRENT_TIMESTAMP`), berechnete Spalten zwischen Treibern, `tinyblob`/`mediumblob`/`longblob` (Laravel kennt nur `blob`), Kommentare und Kollationen werden nicht verglichen.
 - **Volltext** wird nur zwischen MySQL und MariaDB übertragen; nach PostgreSQL und SQLite als gewöhnlicher Index (Hinweis), von PostgreSQL ein Index auf `text` nach MySQL scheitert ohne Präfixlänge.
@@ -120,7 +120,7 @@ Prüfkette vor jedem Commit: `vp check`, `vue-tsc`, Pint, Larastan, PHPUnit — 
 
 ## Nach dem Zusammenführen
 
-Zusammengeführt mit `b5e68fa`. Die Prüfung des Datenbanknamens aus TB 08 (DSN-Injektion, App-Datenbank) gilt jetzt auch hinter einem Tunnel und läuft, **bevor** ein Tunnel aufgeht (`ConnectionFactory::make()` prüft zuerst; Test `test_a_name_that_changes_the_dsn_is_refused_before_any_tunnel_opens`). Durchlauf im Browser auf Hoangs Mac: **V-07** zeigt die drei Herd-Dienste und 30 Sites, «Übernehmen» füllt das Formular (MariaDB, Gruppe Herd, 127.0.0.1:3306, root) und springt jetzt zum Formular — die Liste ist lang. Schemavergleich MariaDB → SQLite (`phpdbadmin_demo` → `main`): «Keine Unterschiede, 4 Tabellen sind gleich». **Befund:** Wer Quelle und Ziel schnell hintereinander wählt, verlor die erste Wahl (die zweite Anfrage baute auf dem alten Stand der Seite) — die Seite merkt sich jetzt die unterwegs befindliche Auswahl. Laravel-Migration für `orders` mit Kopieren und Herunterladen.
+Zusammengeführt mit `b5e68fa`. Die Prüfung des Datenbanknamens aus TB 08 (DSN-Injektion, App-Datenbank) gilt jetzt auch hinter einem Tunnel und läuft, **bevor** ein Tunnel aufgeht (`ConnectionFactory::make()` prüft zuerst; Test `test_a_name_that_changes_the_dsn_is_refused_before_any_tunnel_opens`). Durchlauf im Browser auf meinem Mac: **V-07** zeigt die drei Herd-Dienste und 30 Sites, «Übernehmen» füllt das Formular (MariaDB, Gruppe Herd, 127.0.0.1:3306, root) und springt jetzt zum Formular — die Liste ist lang. Schemavergleich MariaDB → SQLite (`phpdbadmin_demo` → `main`): «Keine Unterschiede, 4 Tabellen sind gleich». **Befund:** Wer Quelle und Ziel schnell hintereinander wählt, verlor die erste Wahl (die zweite Anfrage baute auf dem alten Stand der Seite) — die Seite merkt sich jetzt die unterwegs befindliche Auswahl. Laravel-Migration für `orders` mit Kopieren und Herunterladen.
 
 ## Gelernt
 

@@ -1,6 +1,6 @@
 # Ideen-Backlog — phpdbadmin
 
-**Stand:** 28.10.2026 · erste Sammlung. Alle Ideen mit Nutzen, Herkunft und MoSCoW-Vorschlag. Was in [CR-001 § 4](../00-change_request/CR-001-phpdbadmin.md#4-anforderungen) als Anforderung steht, trägt deren Nummer; die übrigen sind Kandidaten für spätere Change Requests. Herkunft: **H** Hoangs Auftrag · **M** Marktbild · **F** Funktionsraster · **L** Lektionen aus Basalto und Fristo · **C** Vorschlag Claude.
+**Stand:** 28.10.2026 · erste Sammlung. Alle Ideen mit Nutzen, Herkunft und MoSCoW-Vorschlag. Was in [CR-001 § 4](../00-change_request/CR-001-phpdbadmin.md#4-anforderungen) als Anforderung steht, trägt deren Nummer; die übrigen sind Kandidaten für spätere Change Requests. Herkunft: **H** mein Auftrag · **M** Marktbild · **F** Funktionsraster · **L** Lektionen aus Basalto und Fristo · **C** weiterer Vorschlag.
 
 ## 1. Anmeldung und Konten
 
